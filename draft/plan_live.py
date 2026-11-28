@@ -116,7 +116,12 @@ def main():
     held = sum(float(pos.get("market_value") or 0) for pos in positions)       # everything the plan has bought, slots and earlier names included
     plain_daily = min((cash + held) / state["days"], DAILY_CAP_YEN / 2 / rate)
     pots = dict(state.get("pots") or {})
-    if set(pots) != {"security", *slots}:                      # first day of the shape, or the slots changed: divide the cash afresh
+    was = [k for k in pots if k != "security"]
+    if pots and len(was) == len(slots) and set(was) != set(slots):     # a slot was given to another name: the new name takes over that pot
+        gone, came = [k for k in was if k not in slots], [s for s in slots if s not in was]
+        for old_name, new_name in zip(gone, came):
+            pots[new_name] = pots.pop(old_name)
+    if set(pots) != {"security", *slots}:                      # first day of the shape: divide the cash
         pots = {"security": cash * SECURITY_SHARE, **{s: cash * (1 - SECURITY_SHARE) / len(slots) for s in slots}}
     pots = {k: max(v, 0.0) for k, v in pots.items()}
     pots["security"] = max(pots["security"] + cash - sum(pots.values()), 0.0)     # fills land a few cents off the estimate; security absorbs the difference

@@ -23,7 +23,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "x_lineup.csv")
 SLOTS = {"defense": ["LHX", "NOC", "HII", "GD", "LMT", "RTX"], "restaurants": ["MCD", "YUM", "SBUX", "CMG", "DRI"], "tobacco": ["PM", "MO"],
          "power": ["NEE", "SO", "DUK", "AEP", "XEL"], "gold": ["GLD", "NEM"], "drinks": ["PEP", "KO"], "drug makers": ["LLY", "MRK", "JNJ", "PFE", "ABBV", "AMGN"],
-         "insurance": ["PGR", "CB", "TRV"]}
+         "insurance": ["PGR", "CB", "TRV"],
+         # second round (2026-11-28): candidates to take the place of power and gold. $CI is unusable: a crypto token shares the tag
+         "bonds": ["IEF", "TLT"], "health": ["MDT", "CVS", "CI"], "food and household": ["HSY", "CLX", "KR", "KDP", "KMB"], "other": ["O", "CME"]}
 BUY = re.compile(r"\b(buy|buying|bought|long|bullish|undervalued|cheap|bargain|upgrade[ds]?|accumulat\w+|adding|added|breakout|beat[s]?|raise[sd]?|insider buy\w*|oversold)\b", re.I)
 SELL = re.compile(r"\b(sell|selling|sold|short|bearish|overvalued|downgrade[ds]?|miss(es|ed)?|cut[s]?|lawsuit|probe|crash\w*|plunge[sd]?|dump\w*|avoid|trimm\w+)\b", re.I)
 RICH = re.compile(r"bubble|overvalued|expensive|nosebleed|\bP/?E\b|\d+\s?[x×]\s?(earnings|P/?E|sales)?|priced for perfection", re.I)
@@ -53,7 +55,7 @@ def summary():
         buy, sell = r.text.apply(lambda x: bool(BUY.search(x))), r.text.apply(lambda x: bool(SELL.search(x)))
         many = g.text.apply(lambda x: len(re.findall(r"\$[A-Za-z]{1,5}\b", x)) > 6)                             # ticker lists say little about one name
         likes = g.groupby("month").likes.sum().reindex(months, fill_value=0)   # the search returns the most-liked first, so this still means something at the 60-post cap
-        rows.append(dict(slot=slot[t], ticker=t, before=by[before].mean(), **{m[5:]: by[m] for m in recent}, heat=by[recent].mean() / max(by[before].mean(), 1),
+        rows.append(dict(slot=slot.get(t, "other"), ticker=t, before=by[before].mean(), **{m[5:]: by[m] for m in recent}, heat=by[recent].mean() / max(by[before].mean(), 1),
                          heat_likes=likes[recent].mean() / max(likes[before].mean(), 1), likes_recent=likes[recent].mean(),
                          posts=len(r), tone=(buy.sum() - sell.sum()) / max(len(r), 1) * 100, buy=buy.mean() * 100, sell=sell.mean() * 100,
                          rich_talk=r.text.apply(lambda x: bool(RICH.search(x))).mean() * 100, lists=many[g.month.isin(recent)].mean() * 100, capped=bool(g[g.month.isin(recent)].capped.any())))
