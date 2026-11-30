@@ -1,4 +1,5 @@
-"""The next trading day's orders under the owner's shape: half in security, five other slots of 10% each. Sends nothing.
+"""The next trading day's orders under the shape of 2026-11-28: half in security, five other slots of 10% each. Sends nothing.
+(Superseded by the dry run of plan_live.py, whose shape has since changed; kept as the record of that preview.)
 
 How the shape would run (research/diversification.md, "追加6" and "追加7"):
   the cash left in the plan is divided once into six pots: security 50%, and 10% for each slot
@@ -19,10 +20,12 @@ from webull.data.data_client import DataClient
 from webull.trade.trade_client import TradeClient
 
 from _client import make_client
-from plan_live import CORE, DAILY_CAP_YEN, EXTRA, PREFER, SECURITY_SHARE, SLOTS, STATE, fresh_bars
+from plan_live import CORE, DAILY_CAP_YEN, EXTRA, PREFER, STATE, fresh_bars
 from plan_strategy import CFG, build_panels, decide
 from universe import UNIVERSE
 
+SECURITY_SHARE = 0.5                # the shape this preview was written for
+SLOTS = {"NOC": "defense", "MCD": "restaurants", "PEP": "drinks", "NEE": "power", "GLD": "gold"}
 DROP = ["AXON"]                      # no longer a place to move to (already out of plan_live.EXTRA)
 
 
