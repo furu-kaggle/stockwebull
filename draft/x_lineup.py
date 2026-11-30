@@ -25,7 +25,9 @@ SLOTS = {"defense": ["LHX", "NOC", "HII", "GD", "LMT", "RTX"], "restaurants": ["
          "power": ["NEE", "SO", "DUK", "AEP", "XEL"], "gold": ["GLD", "NEM"], "drinks": ["PEP", "KO"], "drug makers": ["LLY", "MRK", "JNJ", "PFE", "ABBV", "AMGN"],
          "insurance": ["PGR", "CB", "TRV"],
          # second round (2026-11-28): candidates to take the place of power and gold. $CI is unusable: a crypto token shares the tag
-         "bonds": ["IEF", "TLT"], "health": ["MDT", "CVS", "CI"], "food and household": ["HSY", "CLX", "KR", "KDP", "KMB"], "other": ["O", "CME"]}
+         "bonds": ["IEF", "TLT"], "health": ["MDT", "CVS", "CI"], "food and household": ["HSY", "CLX", "KR", "KDP", "KMB"], "other": ["O", "CME"],
+         # third round (2026-11-30): quantum, collected by quantum_check.py --x. $QNT is unusable for the same reason as $CI
+         "quantum": ["IONQ", "RGTI", "QBTS", "QUBT", "INFQ", "ARQQ"]}
 BUY = re.compile(r"\b(buy|buying|bought|long|bullish|undervalued|cheap|bargain|upgrade[ds]?|accumulat\w+|adding|added|breakout|beat[s]?|raise[sd]?|insider buy\w*|oversold)\b", re.I)
 SELL = re.compile(r"\b(sell|selling|sold|short|bearish|overvalued|downgrade[ds]?|miss(es|ed)?|cut[s]?|lawsuit|probe|crash\w*|plunge[sd]?|dump\w*|avoid|trimm\w+)\b", re.I)
 RICH = re.compile(r"bubble|overvalued|expensive|nosebleed|\bP/?E\b|\d+\s?[x×]\s?(earnings|P/?E|sales)?|priced for perfection", re.I)
