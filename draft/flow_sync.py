@@ -47,6 +47,9 @@ def main():
     pd.set_option("display.width", 200, "display.float_format", "{:,.1f}".format)
     print(f"\nLast five trading days ({table.date.min()} to {table.date.max()}), $ millions:")
     print((summary[["large_in", "large_out", "large_net", "all_net"]] / 1e6).join(summary["large_net_%"]).sort_values("large_net_%", ascending=False).to_string())
+    print()
+    from flow_small import brief            # the owner asked (2026-12-02) to keep an eye on small orders too
+    brief(["QLYS", "TENB", "GEN", "FTNT", "FFIV", "IONQ", "QNT", "RGTI", "INFQ"])
 
 
 if __name__ == "__main__":
