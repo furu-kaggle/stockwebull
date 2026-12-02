@@ -41,6 +41,8 @@ SLOTS = {"NOC": "defense", "MCD": "restaurants", "PEP": "drinks", "quantum": "qu
 # A slot too small to split (about $2.8 a day against a $1 minimum order) buys one of its names a day, in turn.
 # Four different ways of building the machine; sales growing at each. The quantum fund (QTUM) cannot be bought here.
 ROTATE = {"quantum": ["IONQ", "QNT", "RGTI", "INFQ"]}
+# Slots the owner has put on hold: nothing is bought and the cash stays in the pot until the entry is removed.
+HOLD = {"quantum": "2026-12-02: the owner wants to wait a little longer (the four names rose 20-30% in five days, and small orders flooded the smallest quantum stocks)"}
 CAP_OTHER = 1 / 3                     # the largest share of the whole day that one security name outside the core may take
 DAILY_CAP_YEN = 9000                  # twice the plain daily amount; raised from 3,300 when the period was cut to one month (2026-11-19)
 
@@ -150,6 +152,8 @@ def main():
                     dict(CFG, prefer=PREFER, cap_other=CAP_OTHER / SECURITY_SHARE))
     pot_of = {}                                                # which pot pays for each slot order
     for s in slots:                                            # a name that jumped waits; its pot catches up on later days
+        if s in HOLD:
+            continue
         turn = len(state["done_days"]) % len(ROTATE.get(s, [s]))
         names = [n for n in ROTATE.get(s, [s])[turn:] + ROTATE.get(s, [s])[:turn] if not slot_wait[n] and pd.notna(slot_close[n].shift(1).loc[today])]
         amount = min(pots[s] / max(days_left, 1), pots[s])
@@ -174,7 +178,7 @@ def main():
                          "5d move%": panels["jump"].loc[today] * 100, "quality ok": panels["quality"].loc[today]})
     pd.set_option("display.width", 200, "display.float_format", "{:.1f}".format)
     print(view.loc[CORE + [s for s in orders if s not in CORE and s not in pot_of]].to_string())
-    print("pots: " + ", ".join(f"{k} ${v:.2f}" for k, v in pots.items()) + ";  slot names waiting today: " + (", ".join(s for s in slot_names if slot_wait[s]) or "none"))
+    print("pots: " + ", ".join(f"{k} ${v:.2f}" for k, v in pots.items()) + ";  slot names waiting today: " + (", ".join(s for s in slot_names if slot_wait[s]) or "none") + (";  on hold: " + ", ".join(HOLD) if HOLD else ""))
     total, sent, failed = 0.0, [], []
     for sym, amount in sorted(orders.items(), key=lambda kv: kv[1]):      # sells first
         side = "BUY" if amount > 0 else "SELL"
