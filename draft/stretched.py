@@ -16,7 +16,12 @@ Measured on the long history (Yahoo prices, 2013-11 on, the plan's 22 security n
   gap days  with --gaps: days when the group opened well above the previous close (Webull bars, about 600 days,
             which carry the opening price): the move from the open to the close, and the days after
 
+  who       with --who: after each episode, which names did better over the next 20 and 60 days: the ones that
+            had risen most in the five days before (leaders) or least (laggards); the core; the three names the
+            plan moves to; and the core's valuation rank on the day against what the core did next
+
 Usage: python draft/stretched.py [BREADTH MOVE]      e.g. 0.8 0.07
+       python draft/stretched.py --who [BREADTH MOVE]
        python draft/stretched.py --gaps [GAP]         e.g. 0.02
 """
 import sys
@@ -25,7 +30,7 @@ import numpy as np
 import pandas as pd
 
 from data import load_bars
-from long_history import prices
+from long_history import prices, ps_rank
 from universe import UNIVERSE
 
 CORE = ["QLYS", "TENB"]
@@ -119,6 +124,37 @@ def report(close, adj, st, above, breadth, move, detail=True):
         print(t.join(byday).to_string())
 
 
+def who(close, adj, st, breadth=0.8, move=0.07):
+    """After a thrust: leaders or laggards, core or the names the plan moves to; and did a rich core do worse?"""
+    days = episodes(st, breadth, move)
+    move5 = close / close.shift(5) - 1
+    rows = []
+    for d in days:
+        r = move5.loc[d].dropna().sort_values()
+        i = adj.index.get_loc(d)
+        groups = {"laggards (lower half of the five-day move)": list(r.index[:len(r) // 2]), "leaders (upper half)": list(r.index[len(r) // 2:]),
+                  "core": [x for x in CORE if x in r.index], "GEN, FTNT, FFIV": [x for x in ESCAPES if x in r.index]}
+        for g, members in groups.items():
+            for n in (20, 60):
+                if i + n < len(adj) and members:
+                    rows.append(dict(day=d, group=g, n=n, move=(adj[members].iloc[i + n] / adj[members].iloc[i] - 1).mean() * 100))
+    t = pd.DataFrame(rows)
+    pd.set_option("display.width", 250, "display.float_format", "{:+.1f}".format)
+    print(f"after {len(days)} episodes (breadth {breadth:.0%}+, five-day move {move:+.0%}+): average move of each group's names")
+    print(t.groupby(["n", "group"]).move.agg(median="median", mean="mean", up=lambda x: (x > 0).mean() * 100, worst="min", episodes="count").to_string())
+    wide = t[t.n == 60].pivot(index="day", columns="group", values="move")
+    print(f"60 days later, leaders ahead of laggards in {(wide['leaders (upper half)'] > wide['laggards (lower half of the five-day move)']).sum()} of {len(wide)}; "
+          f"core ahead of GEN, FTNT, FFIV in {(wide['core'] > wide['GEN, FTNT, FFIV']).sum()} of {wide[['core', 'GEN, FTNT, FFIV']].dropna().shape[0]}")
+    rank = pd.DataFrame({x: ps_rank(x, close[x]) for x in CORE}).mean(axis=1)             # the core's valuation rank (one name before the second listed)
+    ret = adj.pct_change()[CORE].mean(axis=1)
+    table = pd.DataFrame({"core rank": rank.reindex(days), "core next20": [ahead(ret, d, 20) for d in days], "core next60": [ahead(ret, d, 60) for d in days]}, index=days).join(wide.add_suffix(" 60"))
+    print(table.to_string())
+    known = table.dropna(subset=["core rank", "core next60"])
+    for label, part in (("core rank 90+", known[known["core rank"] >= 90]), ("core rank below 90", known[known["core rank"] < 90])):
+        if len(part):
+            print(f"  {label}: {len(part)} episodes, core 60 days later median {part['core next60'].median():+.1f}%, up in {(part['core next60'] > 0).sum()}")
+
+
 def gaps(level=0.02):
     """Days when the 22 names together opened at least `level` above the previous close."""
     bars = load_bars(SECURITY, refresh=True)
@@ -141,9 +177,12 @@ def main():
         rest = [a for a in sys.argv[1:] if a != "--gaps"]
         gaps(float(rest[0]) if rest else 0.02)
         return
-    args = [float(a) for a in sys.argv[1:3]]
-    close, adj = load()
+    args = [float(a) for a in sys.argv[1:] if not a.startswith("--")][:2]
+    close, adj = load(refresh="--who" not in sys.argv)
     st, above = state(close)
+    if "--who" in sys.argv:
+        who(close, adj, st, *args)
+        return
     pd.set_option("display.width", 250, "display.float_format", "{:+.1f}".format)
     now = st.iloc[-1]
     print(f"now ({st.index[-1].date()}): {now.breadth:.0%} of {int(now.names)} names above their band, group five-day move {now.move5:+.1%}")
