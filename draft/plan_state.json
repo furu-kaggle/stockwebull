@@ -13,7 +13,8 @@
   "2026-11-27",
   "2026-11-30",
   "2026-12-01",
-  "2026-12-02"
+  "2026-12-02",
+  "2026-12-03"
  ],
  "orders": {
   "2026-11-17": [
@@ -337,6 +338,32 @@
     "qty": 0.31935,
     "client_order_id": "2c44d915f6bf4de8962ce6c9ff9eb1d6"
    }
+  ],
+  "2026-12-03": [
+   {
+    "symbol": "NOC",
+    "side": "BUY",
+    "qty": 0.00483,
+    "client_order_id": "42026d3def6b4f20a8f630bda8e5821b"
+   },
+   {
+    "symbol": "MCD",
+    "side": "BUY",
+    "qty": 0.00999,
+    "client_order_id": "4c9eed0adcb94c16b3dfa42310cc6db1"
+   },
+   {
+    "symbol": "PEP",
+    "side": "BUY",
+    "qty": 0.01968,
+    "client_order_id": "4a774c52feb6436099a851f52531d245"
+   },
+   {
+    "symbol": "TENB",
+    "side": "BUY",
+    "qty": 0.17689,
+    "client_order_id": "241f175f22274a52ad79e15460d2dd85"
+   }
   ]
  },
  "note": "2026-11-19: period shortened from 60 to 23 trading days (last day 2026-12-18) at the owner's request",
@@ -369,10 +396,10 @@
   }
  },
  "pots": {
-  "security": 219.8575,
-  "NOC": 33.1091,
-  "MCD": 33.1131,
-  "PEP": 33.1133,
+  "security": 210.6818,
+  "NOC": 30.3476,
+  "MCD": 30.3531,
+  "PEP": 30.3539,
   "quantum": 38.6325
  }
 }
