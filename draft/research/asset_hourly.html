@@ -1,7 +1,8 @@
 <meta name="dash-one-writer">
 <meta name="dash-form" content="dashboard">
 <style>
-  /* Layout: a short reading column of figures, then two full-width line charts and a table of closes. */
+  /* Layout: a short reading column of figures, two full-width line charts of the account, then the holdings one by one
+     (a stacked chart, a grid of small charts, a table), and a table of closes. */
   .aw { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); min-width: 0; }
   .aw-head { display: grid; gap: var(--cds-gap-sm); }
   .aw-title { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); text-wrap: balance; }
@@ -20,6 +21,8 @@
   .aw-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
   .aw-key { display: inline-flex; align-items: center; gap: 6px; }
   .aw-key-line { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--cds-chart-muted); }
+  .aw-key-box { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--cds-chart-muted); }
+  .aw-say { margin: 0; max-width: 44em; font-size: var(--cds-font-size-body); line-height: 1.8; }
   .aw-chart { position: relative; min-width: 0; min-height: 280px; }
   .aw-chart svg { display: block; max-width: 100%; }
   .aw-chart .aw-tick { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
@@ -31,6 +34,15 @@
   .aw-chart .aw-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .aw-chart .aw-dot { stroke: var(--color-bg); stroke-width: 2; }
   .aw-chart .aw-hit { fill: transparent; touch-action: pan-y; cursor: crosshair; }
+  .aw-chart .aw-band { stroke: var(--color-bg); stroke-width: 1; stroke-linejoin: round; }
+  .aw-chart .aw-base { stroke: var(--cds-chart-axis); stroke-width: 1; }
+  .aw-panels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--cds-gap-md); align-content: start; }
+  .aw-panel { display: grid; gap: 2px; align-content: start; min-width: 0; padding: var(--cds-pad-md); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .aw-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .aw-panel-name { display: inline-flex; align-items: center; gap: 6px; }
+  .aw-panel-gain { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; text-align: right; color: var(--color-fg-muted); }
+  .aw-mini { min-width: 0; height: 104px; margin-top: 4px; }
+  .aw-panel .aw-dot { stroke: var(--color-panel); }
   .aw-msg { margin: 0; padding: var(--cds-pad-lg) 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
   .aw-tip { position: absolute; top: 0; left: 0; z-index: 2; display: grid; gap: 4px; min-width: 150px; padding: 8px 10px; pointer-events: none; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); }
   .aw-tip[hidden] { display: none; }
@@ -38,6 +50,7 @@
   .aw-tip-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
   .aw-tip-row strong { font-weight: var(--cds-font-weight-medium); }
   .aw-tip-name { color: var(--cds-text-secondary); }
+  .aw-tip-pair strong { margin-left: auto; padding-left: 12px; }
   .aw-table-wrap { overflow-x: auto; min-width: 0; }
   .aw-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
   .aw-table th, .aw-table td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--color-border-line); }
@@ -93,6 +106,53 @@
     <div class="aw-chart dash-skeleton" data-draw="chart-holdings" data-source="assets"></div>
   </section>
 
+  <section class="aw-section" id="mix">
+    <h2 class="aw-h2">保有株の内訳（銘柄ごと）</h2>
+    <p class="aw-sub">保有株の評価額を銘柄ごとに積み上げています。いちばん上が保有株の合計です。色は積み立ての計画の中の区分で、同じ色の帯は、いまの評価額が大きい銘柄が下です。細い帯の銘柄は、グラフに触れると名前と金額が出ます。</p>
+    <div class="aw-legend">
+      <span class="aw-key"><i class="aw-key-box" data-key="2"></i>中核（QLYS・TENB）</span>
+      <span class="aw-key"><i class="aw-key-box" data-key="3"></i>そのほかのセキュリティ</span>
+      <span class="aw-key"><i class="aw-key-box" data-key="4"></i>分散の枠（NOC・MCD・PEP）</span>
+      <span class="aw-key"><i class="aw-key-box" data-key="5"></i>量子</span>
+    </div>
+    <div class="aw-chart dash-skeleton" data-draw="chart-mix" data-source="positions"></div>
+  </section>
+
+  <section class="aw-section" id="symbols">
+    <h2 class="aw-h2">銘柄ごとの評価額と、買った金額</h2>
+    <p class="aw-say">含み益の金額がいちばん大きいのは <b class="aw-num dash-skeleton" data-draw="lead-best" data-source="leaders" data-field="best" data-row="0">—</b>（<span class="aw-num dash-skeleton" data-draw="lead-best_gain" data-source="leaders" data-field="best_gain" data-row="0">—</span>、<span class="aw-num dash-skeleton" data-draw="lead-best_pct" data-source="leaders" data-field="best_pct" data-row="0">—</span>）、いちばん小さいのは <b class="aw-num dash-skeleton" data-draw="lead-worst" data-source="leaders" data-field="worst" data-row="0">—</b>（<span class="aw-num dash-skeleton" data-draw="lead-worst_gain" data-source="leaders" data-field="worst_gain" data-row="0">—</span>、<span class="aw-num dash-skeleton" data-draw="lead-worst_pct" data-source="leaders" data-field="worst_pct" data-row="0">—</span>）です。</p>
+    <p class="aw-sub">評価額の大きい順に並べています。銘柄名の右がいまの評価額、その下の色のついた数字が含み益です。グラフでは2本の線の差が含み益で、線は最初に買った時刻から始まります。縦の目盛りは銘柄ごとに違い、どれも0から始まります（左上の金額がいちばん上の目盛りです）。</p>
+    <div class="aw-legend">
+      <span class="aw-key"><i class="aw-key-line" data-key="0"></i>評価額</span>
+      <span class="aw-key"><i class="aw-key-line" data-key="1"></i>買った金額の累計</span>
+    </div>
+    <div class="aw-chart aw-panels dash-skeleton" data-draw="symbol-panels" data-source="positions symbols"></div>
+  </section>
+
+  <section class="aw-section" id="symbol-table">
+    <h2 class="aw-h2">銘柄ごとのまとめ</h2>
+    <p class="aw-sub">いちばん新しい点の数字で、評価額の大きい順です。割合は保有株の合計に対するもの、平均の買値は買った金額を株数で割ったものです。</p>
+    <div class="aw-table-wrap">
+      <table class="aw-table" data-source="symbols" data-row-key="symbol">
+        <thead>
+          <tr>
+            <th data-field="symbol">銘柄</th>
+            <th data-field="value">評価額</th>
+            <th data-field="gain">含み益</th>
+            <th data-field="gain_pct">含み益（%）</th>
+            <th data-field="cost">買った金額</th>
+            <th data-field="share">割合</th>
+            <th data-field="shares">株数</th>
+            <th data-field="avg_price">平均の買値</th>
+            <th data-field="price">今の値段</th>
+            <th data-field="buys">買った回数</th>
+          </tr>
+        </thead>
+        <tbody data-draw="symbols-body"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="aw-section" id="days">
     <h2 class="aw-h2">取引日ごとのまとめ</h2>
     <p class="aw-sub">各取引日の引けの時点の金額です。日付は米国の取引日で、新しい日が上です。</p>
@@ -122,6 +182,8 @@
       <li>夜間と時間外は値段を付けていないので、点がありません。</li>
       <li>時刻は日本時間です。米国の取引は、日本時間の 23:30 から翌朝 6:00 までです。</li>
       <li>円の金額は、積み立ての計画と同じ1ドル155円で換算しています。</li>
+      <li>銘柄ごとの評価額は、その時刻の株数に同じ1時間足の値段を掛けたものです。買った金額は、約定した値段と株数を掛けて足したものです。</li>
+      <li>銘柄の区分は積み立ての計画のものです。中核は毎日の買い付けの中心の2銘柄、分散の枠はセキュリティ以外に分けてある枠です。</li>
     </ul>
   </details>
 </div>
@@ -131,7 +193,15 @@
   const fmtUsd = (v) => '$' + usd2(v);
   const fmtSigned = (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + '$' + usd2(Math.abs(v));
   const fmtPct = (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + d3.format('.1f')(Math.abs(v)) + '%';
+  const fmtShare = (v) => d3.format('.1f')(v) + '%';
+  const fmtShares = d3.format(',.5f');
   const fmtAxis = (v) => '$' + d3.format(',.0f')(v);
+  const dayLabel = (day) => +day.slice(5, 7) + '/' + +day.slice(8, 10);
+  const seriesColor = (k) => dash.colors[k % dash.colors.length];
+  // The parts of the plan, in the order they are stacked (bottom first). Colours 0 and 1 are the value and cost lines.
+  const GROUPS = ['core', 'security', 'slots', 'quantum'];
+  const groupAt = (group) => { const k = GROUPS.indexOf(group); return k < 0 ? 1 : k; };
+  const groupColor = (group) => seriesColor(2 + groupAt(group));
 
   dash.calc('now', {
     inputs: ['assets'],
@@ -178,45 +248,146 @@
     }
   });
 
-  const NOW = {
-    as_of: (v) => v, total: fmtUsd, total_yen: (v) => d3.format(',')(v) + '円', change: fmtSigned, pct: fmtPct, day_change: fmtSigned,
-    holdings: fmtUsd, cost: fmtUsd, gain: fmtSigned, gain_pct: fmtPct, cash: fmtUsd, cash_share: (v) => v + '%'
-  };
-  const SIGNED = ['change', 'pct', 'day_change', 'gain', 'gain_pct'];
-  Object.keys(NOW).forEach((field) => {
-    dash.draw('now-' + field, (el) => {
-      const d = dash.data('now');
-      if (d.status !== 'loading') el.classList.remove('dash-skeleton');
-      const row = d.status === 'ok' && d.data && d.data[0];
-      el.textContent = row ? NOW[field](row[field]) : '—';
-      if (SIGNED.includes(field)) {
-        el.classList.toggle('aw-up', !!row && row[field] > 0);
-        el.classList.toggle('aw-down', !!row && row[field] < 0);
-      }
-    });
+  dash.calc('symbols', {
+    inputs: ['positions'],
+    title: '銘柄ごとの今の保有',
+    description: '銘柄ごとの1時間ごとの表から、それぞれの銘柄のいちばん新しい行を取ったものです。持っている銘柄だけで、評価額の大きい順です。含み益は評価額と買った金額の差、割合は評価額を全銘柄の評価額の合計で割ったもの、平均の買値は買った金額を株数で割ったものです。',
+    fn: (positions) => {
+      const latest = new Map();
+      (positions || []).forEach((r) => { if (!latest.has(r.symbol) || r.time >= latest.get(r.symbol).time) latest.set(r.symbol, r); });
+      const held = Array.from(latest.values()).filter((r) => r.shares > 0);
+      const all = held.reduce((sum, r) => sum + r.value, 0);
+      const cents = (v) => Math.round(v * 100) / 100;
+      const tenth = (v) => Math.round(v * 10) / 10;
+      return held.map((r) => ({
+        symbol: r.symbol,
+        group: r.group,
+        value: cents(r.value),
+        gain: cents(r.value - r.cost),
+        gain_pct: r.cost ? tenth((r.value / r.cost - 1) * 100) : 0,
+        cost: cents(r.cost),
+        share: all ? tenth(r.value / all * 100) : 0,
+        shares: r.shares,
+        avg_price: cents(r.cost / r.shares),
+        price: r.price,
+        buys: r.buys
+      })).sort((a, b) => b.value - a.value || (a.symbol < b.symbol ? -1 : 1));
+    }
   });
 
-  document.querySelectorAll('.aw-key-line').forEach((key) => { key.style.borderTopColor = dash.colors[+key.dataset.key]; });
+  dash.calc('leaders', {
+    inputs: ['symbols'],
+    title: '含み益がいちばん大きい銘柄と、いちばん小さい銘柄',
+    description: '銘柄ごとの今の保有から、含み益の金額がいちばん大きい行と、いちばん小さい行を取ったものです。',
+    fn: (symbols) => {
+      if (!symbols || !symbols.length) return [];
+      const byGain = symbols.slice().sort((a, b) => b.gain - a.gain);
+      const best = byGain[0];
+      const worst = byGain[byGain.length - 1];
+      return [{best: best.symbol, best_gain: best.gain, best_pct: best.gain_pct, worst: worst.symbol, worst_gain: worst.gain, worst_pct: worst.gain_pct}];
+    }
+  });
 
-  // One line chart of the hourly rows. The x position is the row's place in the list, so nights and weekends take no room.
-  function drawLines(el, opts) {
-    const d = dash.data('assets');
+  // Figures printed in the page's own sentences and tiles: each is one field of a one-row calc.
+  function figures(prefix, source, formats, signed) {
+    Object.keys(formats).forEach((field) => {
+      dash.draw(prefix + field, (el) => {
+        const d = dash.data(source);
+        if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+        const row = d.status === 'ok' && d.data && d.data[0];
+        el.textContent = row ? formats[field](row[field]) : '—';
+        if (signed.includes(field)) {
+          el.classList.toggle('aw-up', !!row && row[field] > 0);
+          el.classList.toggle('aw-down', !!row && row[field] < 0);
+        }
+      });
+    });
+  }
+  figures('now-', 'now', {
+    as_of: (v) => v, total: fmtUsd, total_yen: (v) => d3.format(',')(v) + '円', change: fmtSigned, pct: fmtPct, day_change: fmtSigned,
+    holdings: fmtUsd, cost: fmtUsd, gain: fmtSigned, gain_pct: fmtPct, cash: fmtUsd, cash_share: (v) => v + '%'
+  }, ['change', 'pct', 'day_change', 'gain', 'gain_pct']);
+  figures('lead-', 'leaders', {best: (v) => v, best_gain: fmtSigned, best_pct: fmtPct, worst: (v) => v, worst_gain: fmtSigned, worst_pct: fmtPct},
+    ['best_gain', 'best_pct', 'worst_gain', 'worst_pct']);
+
+  document.querySelectorAll('.aw-key-line[data-key]').forEach((key) => { key.style.borderTopColor = seriesColor(+key.dataset.key); });
+  document.querySelectorAll('.aw-key-box[data-key]').forEach((key) => { key.style.background = seriesColor(+key.dataset.key); });
+
+  // Empties a chart's box. Gives the rows when there are some; otherwise says in the box why there is nothing to draw.
+  function rowsFor(el, source) {
+    const d = dash.data(source);
     if (d.status !== 'loading') el.classList.remove('dash-skeleton');
     el.replaceChildren();
-    if (d.status !== 'ok' || !d.data.length) {
-      const words = d.status === 'error' ? 'このグラフのデータを読み込めませんでした。' : d.status === 'ok' ? 'まだ記録がありません。' : '';
-      if (words) { const p = document.createElement('p'); p.className = 'aw-msg'; p.textContent = words; el.append(p); }
-      return;
-    }
-    const rows = d.data;
+    if (d.status === 'ok' && d.data && d.data.length) return d.data;
+    const words = d.status === 'error' ? 'このグラフのデータを読み込めませんでした。' : d.status === 'ok' ? 'まだ記録がありません。' : '';
+    if (words) { const p = document.createElement('p'); p.className = 'aw-msg'; p.textContent = words; el.append(p); }
+    return null;
+  }
+
+  const measurer = (svg) => (cls, text) => { const t = svg.append('text').attr('class', cls).text(text); const w = t.node().getComputedTextLength(); t.remove(); return w; };
+
+  // Trading days along the bottom: a hairline between two days and the date under the middle of each.
+  // hours is the list of points in time order; x places a point by its place in that list, so nights and weekends take no room.
+  function dayAxis(svg, hours, x, floor, measure) {
+    const days = d3.groups(hours.map((r, i) => ({day: r.us_day, i})), (p) => p.day).map(([day, points]) => ({day, from: points[0].i, to: points[points.length - 1].i}));
+    svg.append('g').selectAll('line').data(days.slice(1)).join('line').attr('class', 'aw-daymark')
+      .attr('x1', (g) => x(g.from - 0.5)).attr('x2', (g) => x(g.from - 0.5)).attr('y1', floor).attr('y2', floor + 5);
+    const perDay = (x(1) - x(0)) * (hours.length / days.length);
+    const every = Math.max(1, Math.ceil((measure('aw-tick', '12/30') + 10) / perDay));
+    svg.append('g').selectAll('text').data(days.filter((g, i) => (days.length - 1 - i) % every === 0)).join('text').attr('class', 'aw-tick')
+      .attr('x', (g) => x((g.from + g.to) / 2)).attr('y', floor + 20).attr('text-anchor', 'middle').text((g) => dayLabel(g.day));
+  }
+
+  function valueAxis(svg, ticks, y, from, to) {
+    svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'aw-grid').attr('x1', from).attr('x2', to).attr('y1', (v) => y(v)).attr('y2', (v) => y(v));
+    svg.append('g').selectAll('text').data(ticks).join('text').attr('class', 'aw-tick').attr('x', from - 8).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text(fmtAxis);
+  }
+
+  function newTip(el) {
+    const tip = document.createElement('div');
+    tip.className = 'aw-tip';
+    tip.hidden = true;
+    el.append(tip);
+    return tip;
+  }
+
+  // A tooltip's contents: the time, then one row per line. A row is a value and its name; with pair, the name comes first and the value is at the right.
+  function fillTip(tip, when, lines) {
+    tip.replaceChildren();
+    const head = document.createElement('div');
+    head.className = 'aw-tip-when';
+    head.textContent = when;
+    tip.append(head);
+    lines.forEach((l) => {
+      const row = document.createElement('div');
+      row.className = l.pair ? 'aw-tip-row aw-tip-pair' : 'aw-tip-row';
+      if (l.color) { const k = document.createElement('i'); k.className = l.box ? 'aw-key-box' : 'aw-key-line'; k.style[l.box ? 'background' : 'borderTopColor'] = l.color; row.append(k); }
+      const strong = document.createElement('strong'); strong.textContent = l.value;
+      const label = document.createElement('span'); label.className = 'aw-tip-name'; label.textContent = l.name;
+      if (l.pair) row.append(label, strong); else row.append(strong, label);
+      tip.append(row);
+    });
+    tip.hidden = false;
+  }
+
+  // Beside the crosshair, on the side of the plot with more room.
+  function besideCross(tip, at, from, to, top) {
+    const w = tip.offsetWidth;
+    tip.style.transform = 'translate(' + Math.max(0, at > (from + to) / 2 ? at - 14 - w : at + 14) + 'px,' + top + 'px)';
+  }
+
+  // One line chart of the hourly rows of the account.
+  function drawLines(el, opts) {
+    const rows = rowsFor(el, 'assets');
+    if (!rows) return;
     const width = el.clientWidth;
     if (!width) return;
     const height = width < 520 ? 260 : 320;
     const last = rows[rows.length - 1];
-    const series = opts.series.map((s, i) => ({key: s.key, name: s.name, color: dash.colors[i]}));
+    const series = opts.series.map((s, i) => ({key: s.key, name: s.name, color: seriesColor(i)}));
     const svg = d3.select(el).append('svg').attr('width', width).attr('height', height).attr('viewBox', '0 0 ' + width + ' ' + height)
       .attr('role', 'img').attr('aria-label', opts.label(rows, last));
-    const measure = (cls, text) => { const t = svg.append('text').attr('class', cls).text(text); const w = t.node().getComputedTextLength(); t.remove(); return w; };
+    const measure = measurer(svg);
 
     const ref = opts.ref ? opts.ref(rows) : null;
     let lo = d3.min(rows, (r) => d3.min(series, (s) => r[s.key]));
@@ -233,18 +404,8 @@
     y.range([height - bottom, top]);
     const x = d3.scaleLinear().domain([0, Math.max(1, rows.length - 1)]).range([left, width - right]);
 
-    svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'aw-grid').attr('x1', left).attr('x2', width - right).attr('y1', (v) => y(v)).attr('y2', (v) => y(v));
-    svg.append('g').selectAll('text').data(ticks).join('text').attr('class', 'aw-tick').attr('x', left - 8).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text(fmtAxis);
-
-    // Trading days: a hairline between two days and the date under the middle of each.
-    const days = d3.groups(rows.map((r, i) => ({day: r.us_day, i})), (p) => p.day).map(([day, points]) => ({day, from: points[0].i, to: points[points.length - 1].i}));
-    svg.append('g').selectAll('line').data(days.slice(1)).join('line').attr('class', 'aw-daymark')
-      .attr('x1', (g) => x(g.from - 0.5)).attr('x2', (g) => x(g.from - 0.5)).attr('y1', height - bottom).attr('y2', height - bottom + 5);
-    const dayLabel = (day) => +day.slice(5, 7) + '/' + +day.slice(8, 10);
-    const perDay = (x(1) - x(0)) * (rows.length / days.length);
-    const every = Math.max(1, Math.ceil((measure('aw-tick', '12/30') + 10) / perDay));
-    svg.append('g').selectAll('text').data(days.filter((g, i) => (days.length - 1 - i) % every === 0)).join('text').attr('class', 'aw-tick')
-      .attr('x', (g) => x((g.from + g.to) / 2)).attr('y', height - 6).attr('text-anchor', 'middle').text((g) => dayLabel(g.day));
+    valueAxis(svg, ticks, y, left, width - right);
+    dayAxis(svg, rows, x, height - bottom, measure);
 
     if (ref) {
       svg.append('line').attr('class', 'aw-ref').attr('x1', left).attr('x2', width - right).attr('y1', y(ref.value)).attr('y2', y(ref.value));
@@ -265,34 +426,15 @@
     // Pointing anywhere over the plot reads the nearest hour: every line's value at that time.
     const cross = svg.append('line').attr('class', 'aw-cross').attr('y1', top).attr('y2', height - bottom).attr('visibility', 'hidden');
     const marks = series.map((s) => svg.append('circle').attr('class', 'aw-dot').attr('r', 4).style('fill', s.color).attr('visibility', 'hidden'));
-    const tip = document.createElement('div');
-    tip.className = 'aw-tip';
-    tip.hidden = true;
-    el.append(tip);
+    const tip = newTip(el);
     const show = (event) => {
       const i = Math.max(0, Math.min(rows.length - 1, Math.round(x.invert(d3.pointer(event, svg.node())[0]))));
       const r = rows[i];
       cross.attr('x1', x(i)).attr('x2', x(i)).attr('visibility', 'visible');
       marks.forEach((m, k) => m.attr('cx', x(i)).attr('cy', y(r[series[k].key])).attr('visibility', 'visible'));
-      tip.replaceChildren();
-      const when = document.createElement('div');
-      when.className = 'aw-tip-when';
-      when.textContent = r.tokyo + '（日本時間）';
-      tip.append(when);
-      const line = (color, value, name) => {
-        const row = document.createElement('div'); row.className = 'aw-tip-row';
-        if (color) { const k = document.createElement('i'); k.className = 'aw-key-line'; k.style.borderTopColor = color; row.append(k); }
-        const strong = document.createElement('strong'); strong.textContent = value;
-        const label = document.createElement('span'); label.className = 'aw-tip-name'; label.textContent = name;
-        row.append(strong, label);
-        tip.append(row);
-      };
-      series.forEach((s) => line(s.color, fmtUsd(r[s.key]), s.name));
-      opts.extra(r, rows).forEach(([value, name]) => line(null, value, name));
-      tip.hidden = false;
-      const w = tip.offsetWidth;
-      const at = x(i) > (left + width - right) / 2 ? x(i) - 14 - w : x(i) + 14;      // on the side with more room
-      tip.style.transform = 'translate(' + Math.max(0, at) + 'px,' + top + 'px)';
+      fillTip(tip, r.tokyo + '（日本時間）', series.map((s) => ({color: s.color, value: fmtUsd(r[s.key]), name: s.name}))
+        .concat(opts.extra(r, rows).map(([value, name]) => ({value, name}))));
+      besideCross(tip, x(i), left, width - right, top);
     };
     const hide = () => { tip.hidden = true; cross.attr('visibility', 'hidden'); marks.forEach((m) => m.attr('visibility', 'hidden')); };
     svg.append('rect').attr('class', 'aw-hit').attr('x', left).attr('y', top).attr('width', Math.max(0, width - right - left)).attr('height', height - bottom - top)
@@ -313,26 +455,192 @@
     label: (rows, last) => '保有株の評価額と買った金額の累計の折れ線。いちばん新しい点は評価額 ' + fmtUsd(last.holdings) + '、買った金額 ' + fmtUsd(last.cost) + '。'
   }));
 
-  dash.draw('days-body', (tbody) => {
-    const d = dash.data('days');
-    tbody.replaceChildren();
-    if (d.status === 'error') {
-      const tr = document.createElement('tr'); const td = document.createElement('td');
-      td.colSpan = 6; td.textContent = 'この表のデータを読み込めませんでした。';
-      tr.append(td); tbody.append(tr);
-      return;
-    }
-    if (d.status !== 'ok' || !d.data) return;
-    d.data.slice().reverse().forEach((r) => {
-      const tr = document.createElement('tr');
-      tr.dataset.key = r.us_day;
-      [[+r.us_day.slice(5, 7) + '/' + +r.us_day.slice(8, 10)], [fmtUsd(r.total)], [fmtSigned(r.day_change), r.day_change], [fmtUsd(r.holdings)], [fmtUsd(r.cost)], [fmtSigned(r.gain), r.gain]].forEach(([text, signed]) => {
-        const td = document.createElement('td');
-        td.textContent = text;
-        if (signed > 0) td.className = 'aw-up'; else if (signed < 0) td.className = 'aw-down';
-        tr.append(td);
+  // The per-symbol rows as a list of hours and, for each symbol, its row at every hour (null where it has none).
+  function byHour(rows) {
+    const first = new Map();
+    rows.forEach((r) => { if (!first.has(r.time)) first.set(r.time, r); });
+    const hours = Array.from(first.keys()).sort().map((time) => first.get(time));
+    const place = new Map(hours.map((r, i) => [r.time, i]));
+    const symbols = new Map();
+    rows.forEach((r) => {
+      if (!symbols.has(r.symbol)) symbols.set(r.symbol, {symbol: r.symbol, group: r.group, rows: new Array(hours.length).fill(null)});
+      symbols.get(r.symbol).rows[place.get(r.time)] = r;
+    });
+    return {hours, symbols: Array.from(symbols.values())};
+  }
+
+  // The holdings stacked symbol by symbol: a band for each, coloured by its part of the plan.
+  dash.draw('chart-mix', (el) => {
+    const rows = rowsFor(el, 'positions');
+    if (!rows) return;
+    const width = el.clientWidth;
+    if (!width) return;
+    const height = width < 520 ? 280 : 340;
+    const {hours, symbols} = byHour(rows);
+    const n = hours.length;
+    const worth = (s, i) => (s.rows[i] ? s.rows[i].value : 0);
+    const held = symbols.filter((s) => s.rows.some((r) => r && r.value > 0))
+      .sort((a, b) => groupAt(a.group) - groupAt(b.group) || worth(b, n - 1) - worth(a, n - 1) || (a.symbol < b.symbol ? -1 : 1));
+    const total = new Array(n).fill(0);
+    const bands = held.map((s) => { const lo = total.slice(); for (let i = 0; i < n; i++) total[i] += worth(s, i); return {s, lo, hi: total.slice()}; });
+    const biggest = held.slice().sort((a, b) => worth(b, n - 1) - worth(a, n - 1))[0];
+    const svg = d3.select(el).append('svg').attr('width', width).attr('height', height).attr('viewBox', '0 0 ' + width + ' ' + height).attr('role', 'img')
+      .attr('aria-label', '保有株の評価額を銘柄ごとに積み上げた面グラフ。いちばん新しい点の合計は ' + fmtUsd(total[n - 1]) + (biggest ? '、いちばん大きい銘柄は ' + biggest.symbol + ' の ' + fmtUsd(worth(biggest, n - 1)) : '') + '。');
+    const measure = measurer(svg);
+
+    const y = d3.scaleLinear().domain([0, (d3.max(total) || 1) * 1.08]).nice(4);
+    const ticks = y.ticks(4);
+    const top = 22, bottom = 26;
+    y.range([height - bottom, top]);
+    const middle = (b) => (y(b.lo[n - 1]) + y(b.hi[n - 1])) / 2;
+    const named = bands.filter((b) => y(b.lo[n - 1]) - y(b.hi[n - 1]) >= 13);          // bands tall enough at the end to carry their name
+    const left = Math.ceil(d3.max(ticks, (v) => measure('aw-tick', fmtAxis(v)))) + 10;
+    const right = Math.max(14, Math.ceil(d3.max(named, (b) => measure('aw-end', b.s.symbol)) || 0) + 14);
+    const x = d3.scaleLinear().domain([0, Math.max(1, n - 1)]).range([left, width - right]);
+
+    valueAxis(svg, ticks, y, left, width - right);
+    dayAxis(svg, hours, x, height - bottom, measure);
+    bands.forEach((b) => {
+      svg.append('path').attr('class', 'aw-band').style('fill', groupColor(b.s.group))
+        .attr('d', d3.area().x((r, i) => x(i)).y0((r, i) => y(b.lo[i])).y1((r, i) => y(b.hi[i]))(hours));
+    });
+    svg.append('line').attr('class', 'aw-base').attr('x1', left).attr('x2', width - right).attr('y1', y(0)).attr('y2', y(0));
+    named.forEach((b) => {
+      svg.append('text').attr('class', 'aw-end').attr('x', width - right + 7).attr('y', middle(b)).attr('dy', '0.32em').text(b.s.symbol);
+    });
+    svg.append('text').attr('class', 'aw-end').attr('x', width - right).attr('y', y(total[n - 1]) - 8).attr('text-anchor', 'end').text('合計 ' + fmtUsd(total[n - 1]));
+
+    // Pointing over the plot reads the nearest hour: the total, then every symbol held then, top band first.
+    const cross = svg.append('line').attr('class', 'aw-cross').attr('y1', top).attr('y2', height - bottom).attr('visibility', 'hidden');
+    const tip = newTip(el);
+    const show = (event) => {
+      const i = Math.max(0, Math.min(n - 1, Math.round(x.invert(d3.pointer(event, svg.node())[0]))));
+      cross.attr('x1', x(i)).attr('x2', x(i)).attr('visibility', 'visible');
+      fillTip(tip, hours[i].tokyo + '（日本時間）', [{pair: true, name: '保有株の合計', value: fmtUsd(total[i])}]
+        .concat(bands.slice().reverse().filter((b) => worth(b.s, i) > 0).map((b) => ({pair: true, box: true, color: groupColor(b.s.group), name: b.s.symbol, value: fmtUsd(worth(b.s, i))}))));
+      besideCross(tip, x(i), left, width - right, 0);
+    };
+    const hide = () => { tip.hidden = true; cross.attr('visibility', 'hidden'); };
+    svg.append('rect').attr('class', 'aw-hit').attr('x', left).attr('y', top).attr('width', Math.max(0, width - right - left)).attr('height', height - bottom - top)
+      .on('pointermove', show).on('pointerdown', show).on('pointerleave', hide);
+  });
+
+  // A small chart for each symbol held: its value against the dollars put into it, on the same hours as the charts above.
+  dash.draw('symbol-panels', (el) => {
+    const rows = rowsFor(el, 'positions');
+    const now = dash.data('symbols');
+    if (!rows || now.status !== 'ok' || !now.data) return;
+    const {hours, symbols} = byHour(rows);
+    const n = hours.length;
+    const bySymbol = new Map(symbols.map((s) => [s.symbol, s]));
+    const marked = (tag, field, symbol, text) => {
+      const node = document.createElement(tag);
+      node.dataset.source = 'symbols'; node.dataset.field = field; node.dataset.where = 'symbol=' + encodeURIComponent(symbol);
+      node.textContent = text;
+      return node;
+    };
+    // Every panel goes in before any is measured: the grid's columns settle only once all are there.
+    const panels = now.data.filter((r) => bySymbol.has(r.symbol)).map((r) => {
+      const panel = document.createElement('div'); panel.className = 'aw-panel';
+      const head = document.createElement('div'); head.className = 'aw-panel-head';
+      const name = document.createElement('span'); name.className = 'aw-panel-name';
+      const key = document.createElement('i'); key.className = 'aw-key-box'; key.style.background = groupColor(r.group);
+      name.append(key, marked('span', 'symbol', r.symbol, r.symbol));
+      head.append(name, marked('span', 'value', r.symbol, fmtUsd(r.value)));
+      const gain = document.createElement('div'); gain.className = 'aw-panel-gain';
+      const sign = r.gain > 0 ? 'aw-up' : r.gain < 0 ? 'aw-down' : '';
+      const dollars = marked('span', 'gain', r.symbol, fmtSigned(r.gain)); dollars.className = sign;
+      const pct = marked('span', 'gain_pct', r.symbol, fmtPct(r.gain_pct)); pct.className = sign;
+      gain.append(dollars, '（', pct, '）');
+      const box = document.createElement('div'); box.className = 'aw-mini';
+      panel.append(head, gain, box);
+      el.append(panel);
+      return {r, s: bySymbol.get(r.symbol), box};
+    });
+    const tip = newTip(el);
+
+    panels.forEach(({r, s, box}) => {
+      const width = box.clientWidth;
+      if (!width) return;
+      const height = 104, top = 18, bottom = 18, side = 6;
+      const from = Math.max(0, s.rows.findIndex((p) => p && p.shares > 0));
+      const points = s.rows.map((p, i) => ({p, i})).filter((q) => q.p && q.i >= from);
+      const last = points[points.length - 1];
+      const y = d3.scaleLinear().domain([0, d3.max(points, (q) => Math.max(q.p.value, q.p.cost)) || 1]).nice(2).range([height - bottom, top]);
+      const x = d3.scaleLinear().domain([0, Math.max(1, n - 1)]).range([side, width - side]);
+      const svg = d3.select(box).append('svg').attr('width', width).attr('height', height).attr('viewBox', '0 0 ' + width + ' ' + height).attr('role', 'img')
+        .attr('aria-label', r.symbol + ' の評価額と買った金額の折れ線。いちばん新しい点は評価額 ' + fmtUsd(r.value) + '、買った金額 ' + fmtUsd(r.cost) + '。');
+      const ceiling = y.domain()[1];
+      svg.append('line').attr('class', 'aw-grid').attr('x1', 0).attr('x2', width).attr('y1', y(ceiling)).attr('y2', y(ceiling));
+      svg.append('text').attr('class', 'aw-tick').attr('x', 0).attr('y', y(ceiling) - 5).text(fmtAxis(ceiling));
+      svg.append('line').attr('class', 'aw-base').attr('x1', 0).attr('x2', width).attr('y1', y(0)).attr('y2', y(0));
+      svg.append('text').attr('class', 'aw-tick').attr('x', 0).attr('y', height - 3).text(dayLabel(hours[0].us_day));
+      svg.append('text').attr('class', 'aw-tick').attr('x', width).attr('y', height - 3).attr('text-anchor', 'end').text(dayLabel(hours[n - 1].us_day));
+      const lines = [{key: 'cost', name: '買った金額の累計', color: seriesColor(1)}, {key: 'value', name: '評価額', color: seriesColor(0)}];
+      lines.forEach((l) => {
+        svg.append('path').attr('class', 'aw-line').style('stroke', l.color).attr('d', d3.line().x((q) => x(q.i)).y((q) => y(q.p[l.key]))(points));
+        svg.append('circle').attr('class', 'aw-dot').attr('r', 3.5).attr('cx', x(last.i)).attr('cy', y(last.p[l.key])).style('fill', l.color);
       });
-      tbody.append(tr);
+
+      // Pointing over a panel reads that symbol at the nearest hour; the readout sits under the panel's chart.
+      const cross = svg.append('line').attr('class', 'aw-cross').attr('y1', top).attr('y2', height - bottom).attr('visibility', 'hidden');
+      const dots = lines.map((l) => svg.append('circle').attr('class', 'aw-dot').attr('r', 3.5).style('fill', l.color).attr('visibility', 'hidden'));
+      const show = (event) => {
+        const i = Math.max(from, Math.min(n - 1, Math.round(x.invert(d3.pointer(event, svg.node())[0]))));
+        const p = s.rows[i];
+        if (!p) return;
+        cross.attr('x1', x(i)).attr('x2', x(i)).attr('visibility', 'visible');
+        dots.forEach((dot, k) => dot.attr('cx', x(i)).attr('cy', y(p[lines[k].key])).attr('visibility', 'visible'));
+        fillTip(tip, r.symbol + '　' + p.tokyo + '（日本時間）', [
+          {color: seriesColor(0), value: fmtUsd(p.value), name: '評価額'},
+          {color: seriesColor(1), value: fmtUsd(p.cost), name: '買った金額の累計'},
+          {value: fmtSigned(p.value - p.cost), name: '含み益'},
+          {value: fmtUsd(p.price), name: '値段（' + fmtShares(p.shares) + ' 株）'}
+        ]);
+        const here = box.getBoundingClientRect(), all = el.getBoundingClientRect();
+        const w = tip.offsetWidth;
+        const at = Math.max(0, Math.min(el.clientWidth - w, here.left - all.left + x(i) - w / 2));
+        tip.style.transform = 'translate(' + at + 'px,' + (here.bottom - all.top + 8) + 'px)';
+      };
+      const hide = () => { tip.hidden = true; cross.attr('visibility', 'hidden'); dots.forEach((dot) => dot.attr('visibility', 'hidden')); };
+      svg.append('rect').attr('class', 'aw-hit').attr('x', 0).attr('y', 0).attr('width', width).attr('height', height)
+        .on('pointermove', show).on('pointerdown', show).on('pointerleave', hide);
     });
   });
+
+  // A table body of a calc's rows: cells is a list of [text, signed value or nothing] makers, one per column.
+  function tableBody(name, source, key, cells, order) {
+    dash.draw(name, (tbody) => {
+      const d = dash.data(source);
+      tbody.replaceChildren();
+      if (d.status === 'error') {
+        const tr = document.createElement('tr'); const td = document.createElement('td');
+        td.colSpan = cells.length; td.textContent = 'この表のデータを読み込めませんでした。';
+        tr.append(td); tbody.append(tr);
+        return;
+      }
+      if (d.status !== 'ok' || !d.data) return;
+      order(d.data.slice()).forEach((r) => {
+        const tr = document.createElement('tr');
+        tr.dataset.key = r[key];
+        cells.forEach((cell) => {
+          const [text, signed] = cell(r);
+          const td = document.createElement('td');
+          td.textContent = text;
+          if (signed > 0) td.className = 'aw-up'; else if (signed < 0) td.className = 'aw-down';
+          tr.append(td);
+        });
+        tbody.append(tr);
+      });
+    });
+  }
+
+  tableBody('symbols-body', 'symbols', 'symbol', [
+    (r) => [r.symbol], (r) => [fmtUsd(r.value)], (r) => [fmtSigned(r.gain), r.gain], (r) => [fmtPct(r.gain_pct), r.gain_pct], (r) => [fmtUsd(r.cost)],
+    (r) => [fmtShare(r.share)], (r) => [fmtShares(r.shares)], (r) => [fmtUsd(r.avg_price)], (r) => [fmtUsd(r.price)], (r) => [r.buys + '回']
+  ], (rows) => rows);
+
+  tableBody('days-body', 'days', 'us_day', [
+    (r) => [dayLabel(r.us_day)], (r) => [fmtUsd(r.total)], (r) => [fmtSigned(r.day_change), r.day_change], (r) => [fmtUsd(r.holdings)], (r) => [fmtUsd(r.cost)], (r) => [fmtSigned(r.gain), r.gain]
+  ], (rows) => rows.reverse());
 </script>
