@@ -957,10 +957,101 @@ X の一般の話題（耐量子暗号の投稿 702件）に付いていたテ�
 - 部品と政府：[OMB M-26-15](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf)、[大統領令 14412](https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/)、[NSA の説明資料](https://cryptologicfoundation.org/wp-content/uploads/2026/03/Dr.-Morgan-Stern-QRC_NCF_Conf_20260317.published.pdf)、[GAO](https://www.gao.gov/assets/gao-27-108740-highlights.pdf)、[NIST SP 800-208](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-208.pdf)、[カードの上限](https://thesai.org/Downloads/Volume17No10/Paper_28-Protocol_Constraints_on_Post_Quantum_Migration.pdf)、[HSM と起動鍵](https://www.digicert.com/blog/do-pqc-certificates-require-quantum-safe-hsms)、[陸軍の調達枠](https://www.highergov.com/budget/communications-security-comsec-604d165)、[市場の見積もり](https://www.marketsandmarkets.com/PressReleases/post-quantum-cryptography.asp)
 - 確かめられなかったもの：F5 の新しい版が古い機械で動かないという話（調べものの推測で、裏は取れていない）、ST の「2030年に約30億ドル」（検索の要約だけ）。どちらも上の読みには使っていない。
 
+## 追加18：耐量子暗号の移行先ごとの長所と短所。銘柄の側から見てどの会社が強いか（12-04、ユーザーの問い）
+
+X の数え方は `draft/x_pqc_chain.py --routes`（基準は 11-01〜11-29。11-30 の論文より前）。大きさは各方式の仕様の値。各社の対応は製品の資料と報道。私は Anthropic のモデルで、Anthropic の論文に関する記述は報道の内容だけ。
+
+**きっかけの中身（報道）**：11-30 の論文4本は、構造を持つ格子（モジュール格子）の問題に対する量子計算機向けの解き方。必要な計算は天文学的で、ML-KEM・ML-DSA の今の大きさには実用にならないと Anthropic 自身が述べている。Trail of Bits は「すぐの対応は不要」、暗号研究者21人の集まり（CIRG）は「移行は続ける。長く守るものは一番大きい設定（ML-KEM-1024、ML-DSA-87）を選ぶ」。各所の助言は「古い方式との二重がけ」と「差し替えられる作り」。
+
+**鍵交換の移行先**（今の X25519 は 32 バイト）
+
+| 移行先（頼る数学） | 重さ | 長所 | 短所 | 今の状況 |
+|---|---|---|---|---|
+| ML-KEM（格子） | 公開鍵と暗号文で各 1.1〜1.6KB | 速い。標準（2024年）。ブラウザと CDN の標準 | 格子への疑いが出た（理論上で、実用の攻撃は無い） | 米政府は一番大きい 1024 を求める |
+| 古い方式との二重がけ | 足し算（ML-KEM-768 との組で約 1.2KB） | 片方が破られても守られる | 設定の組み合わせが増える | ブラウザの標準。独・仏の当局が勧める。NSA は最終形としては求めない |
+| HQC（符号） | 公開鍵 2.2KB、暗号文 4.4KB から（ML-KEM の2〜4倍） | 格子と別の数学。NIST が予備に選んだ（2025年） | 重く、遅い。標準はまだ（2027年の見込みと報道） | 対応は PANW の VPN など一部 |
+| FrodoKEM（構造のない格子） | 各 10〜22KB | 仮定がいちばん控えめな格子。今回の論文の対象とは別 | とても重い | 独・仏の当局が勧める。PANW と FTNT の VPN が対応 |
+| Classic McEliece（符号） | 公開鍵 261KB〜1.4MB、暗号文は約 100〜200 バイト | 約50年破られていない | 公開鍵が巨大で、ブラウザには向かない | 鍵を使い回せる VPN 向き。PANW の VPN が対応 |
+| 量子鍵配送 | 専用の機器と回線 | 数学に頼らない | 距離と費用。相手の確認は別に要る | NSA と米国防総省は勧めていない |
+| 共通鍵を先に配っておく | ほぼゼロ | 軽い。今の機器で動く | 鍵を配って管理する手間。大きな網に向かない | OMB は避けるよう求めている |
+
+**署名の移行先**（今の ECDSA は 64 バイト）
+
+| 移行先（頼る数学） | 重さ | 長所 | 短所 | 今の状況 |
+|---|---|---|---|---|
+| ML-DSA（格子） | 署名 2.4〜4.6KB、公開鍵 1.3〜2.6KB | 速い。標準（2024年） | 重い。格子 | 米政府は一番大きい 87 を求める |
+| FN-DSA／Falcon（格子） | 署名 0.7〜1.3KB | いちばん小さい | 安全に作るのが難しい。標準はまだ。格子 | ブロックチェーンが先に採り入れている |
+| SLH-DSA（ハッシュ） | 署名 7.9〜50KB | ハッシュ関数だけに頼るので、いちばん堅い。標準（2024年） | とても重く、署名が遅い | 米政府の国家安全保障向けの一覧（CNSA 2.0）には入っていない |
+| LMS／XMSS（ハッシュ、使った回数を数える） | 署名は数 KB。確かめる側は軽い | 堅い。米政府がファームウェアの署名に指定 | 同じ番号を二度使うと破れる。鍵を専用の機械から出せない | 起動部分とファームウェア専用 |
+| 証明書の仕組みを替える（Merkle Tree Certificates） | 重い署名を接続ごとに何個も送らずに済む | 中の署名の方式を替えやすい | 新しい仕組み。公開のウェブだけ。自動発行が前提 | Chrome が2027年に専用の置き場。Cloudflare と Let's Encrypt が無料で発行する予定 |
+| 古い方式の鍵を大きくする（P-384、RSA-3072） | 少し。計算は重くなる | 今すぐできる | 量子計算機には効かない | NSA の勧告が当面の下限に挙げた |
+
+**X でどの移行先が話題か**（1日あたりの投稿、11-01〜11-29 → 12-02 以降）
+
+| 移行先 | 11月 | 12-02 以降 | 倍 | 一緒に付くティッカー |
+|---|---|---|---|---|
+| ML-DSA | 122 | 1,167 | 10 | NEAR、ALGO、LTC、DOGE |
+| ML-KEM | 105 | 802 | 8 | NET、ALGO、BTC |
+| 二重がけ | 4.0 | 606 | 152 | GOOGL、ALGO、IONQ |
+| SLH-DSA | 7.8 | 363 | 46 | CKB、ZEC、QRL |
+| また替えられる作り | 13.9 | 318 | 23 | CKB、BTC、ADA |
+| 古い鍵を大きく | 2.2 | 200 | 92 | BTC、GOOGL、NET |
+| FN-DSA／Falcon | 7.3 | 167 | 23 | TAO、ALGO、SOL、QRL |
+| LMS／XMSS | 1.7 | 95 | 56 | QRL、ALGO、NEAR |
+| 量子鍵配送 | 12.2 | 94 | 8 | IONQ 30、LAES 7、IBM 3 |
+| Merkle Tree Certificates | 0.9 | 20 | 21 | NET 3 |
+| HQC | 0.7 | 17 | 25 | ほぼ無し |
+| 共通鍵 | 0.3 | 17 | 49 | NET 2、ARQQ 2 |
+| Classic McEliece | 0.9 | 13 | 14 | 無し |
+| FrodoKEM | 1.1 | 10 | 9 | ほぼ無し |
+
+- 件数が上限（160件）に届いた行は、見つかった投稿が及ぶ時間で割った値。
+- 方式の話に付くティッカーはほぼ暗号資産。どの署名に替えるかの議論はブロックチェーンの側で進んでいる（Bittensor は ML-DSA-65 と Falcon、XRP Ledger は目標を2028年から2027年へ前倒しと投稿されている）。
+- 株が方式と結びつくのは、量子鍵配送と IONQ（160件のうち30件）、証明書の入れ替えと NET くらい。HQC・FrodoKEM・McEliece・SLH-DSA に結びついた株は無い。
+
+**銘柄 × 移行先**（◎ 対応済みで値段も取れる、○ 対応済みだが無料か既存の機能、△ 一部かこれから、× 払う側か逆風、－ 関係が薄い。印は事実からの私の判定）
+
+| 銘柄 | 格子のまま（ML-KEM＋二重がけ） | 米政府の厳しい組み合わせ | 格子への疑いが強まり、別の方式を足す・また替える | 証明書の入れ替え | 量子鍵配送・共通鍵 | 根拠 |
+|---|---|---|---|---|---|---|
+| PANW | ◎ | ○ | ◎ | ○ | － | VPN の鍵交換は ML-KEM、BIKE、FrodoKEM、HQC、NTRU-Prime、Classic McEliece に対応し、7段まで重ねられる。有料の製品（棚卸しと古い機器向けの中継）と証明書の管理（旧 Venafi）を持つ |
+| LSCC | － | ◎ | ◎ | － | － | LMS、XMSS、ML-DSA、ML-KEM、SLH-DSA。書き換えられる部品。売上が伸びるのは2028年と経営陣 |
+| FFIV | ○ | ◎ | △ | △ | － | 今は ML-KEM との組み合わせ3種だけ。政府の組み合わせは新しい版（v21.1）。方式が増えるたびに版上げが要る。ML-DSA の証明書は BIG-IP では見つからない |
+| FTNT | ○ | ○ | ○ | － | － | FortiOS 8.0 の VPN は ML-KEM、FrodoKEM、BIKE。署名は ML-DSA と SLH-DSA に触れている。OS の機能で別売りは無い |
+| QLYS、TENB | ○ | ○ | ○ | ○ | － | 方式を問わず、替えるたびに調べ直しが要る。既存の製品の中の機能 |
+| NET | ○ | ○ | ○ | ○ | － | 全部無料。証明書の発行も無料の予定 |
+| ATEN | ○ | ○ | △ | △ | － | 鍵交換だけ。新しい機械は不要 |
+| AKAM | ○ | △ | △ | △ | － | 鍵交換は標準で無料。署名は重さを課題に挙げている。更新できない機器は囲う製品へ誘導 |
+| CHKP | ○ | △ | △ | － | － | ML-KEM だけ |
+| RMBS | － | ○ | ○ | － | － | 設計は ML-KEM、ML-DSA、SLH-DSA、起動部分は LMS・XMSS の確認。会社の一部 |
+| STM、Infineon、NXPI、MCHP | － | ○ | △ | － | － | ML-KEM・ML-DSA の専用回路と LMS・XMSS の確認。会社の一部 |
+| IBM | ○ | ○ | ○ | ○ | － | 方式を問わない道具と人手。会社全体から見ると小さい |
+| LAES | － | ○ | × | － | － | ML-KEM と ML-DSA を部品に組み込み。ほかの方式は見つからない |
+| ARQQ | － | － | － | － | × | 共通鍵の方式。米国の方針は避けるよう求める |
+| IONQ（子会社）、QUBT | － | － | － | － | × | 量子鍵配送。米国の方針は勧めない |
+| GDDY | － | － | － | × | － | 有料の証明書 |
+| VRSN | × | × | × | － | － | DNS の署名が上限を超える。小さい FN-DSA が標準になれば軽くなる |
+
+**読み**
+
+- 移行先が一つに決まるほど、その方式だけを作る会社が強い。決まらない、または後で替えるほど、「替える作業」を売る会社が強い。今回のきっかけは後者の向き。
+- 移行先を問わず受け取る順：PANW（幅がいちばん広く、値段も取れる。ただし会社全体から見ると小さく、割高の順位は100）、LSCC（署名の全系統と書き換え。22銘柄の外で、5日で +46.6%）、FFIV（方式が増えるたびに版上げ。保有中）、QLYS・TENB（調べ直し。値段は取れない。軸）、FTNT（幅は広いが無料。保有中）。
+- 一つの移行先に賭けている会社：LAES（格子を部品に）、ARQQ・QUBT・IONQ の子会社（方針が勧めない移行先）、GDDY（入れ替えられる側）。
+- 持ち分との関係：FFIV、QLYS、TENB、FTNT は「移行先を問わない」側。一つの移行先に賭けた持ち分は無い。IONQ（3.61ドル、枠は停止中）は、X では量子鍵配送と結びつけて語られているが、その部分は米国の方針と逆向き。量子の枠を再開するときの材料になる。
+- 株の話題はまだ「どの移行先か」まで進んでいない。別の方式（HQC など）の話が株に結びつけば、PANW・FTNT・LSCC の対応の広さが材料になる。週末の数え直しで見る。
+- 決まりを変える提案はしない。
+
+**出どころ**
+
+- 論文への評価：[Trail of Bits](https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/)、[CIRG の最初の評価](https://cirg.org/statements/1/)、[Cloudflare](https://blog.cloudflare.com/pq-is-still-safe/)、[technology.org のまとめ](https://www.technology.org/2026/12/01/anthropic-lattice-papers-quantum-algorithm-ml-kem-ml-dsa-cirg-cloudflare/)
+- 標準の状況：[NIST の耐量子暗号のページ](https://csrc.nist.gov/pqc-standardization)、[FN-DSA の状況（NIST の発表資料）](https://csrc.nist.gov/Presentations/2025/fips-206-fn-dsa-falcon)、[FN-DSA の解説](https://www.encryptionconsulting.com/education-center/fn-dsa-fips-206/)、[HQC の選定](https://www.securityweek.com/nist-announces-hqc-as-fifth-standardized-post-quantum-algorithm/)、[NIST SP 800-208](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-208.pdf)、[ハッシュを使う署名の改定](https://csrc.nist.gov/Projects/post-quantum-cryptography/hash-based-signatures)
+- 当局の立場：[CNSA 2.0 の FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/1/CSI_CNSA_2.0_FAQ_.PDF)、[Entrust による FAQ の要約](https://www.entrust.com/blog/2024/05/nsa-announces-update-to-commercial-national-security-algorithm-suite-2-0-and-quantum-computing-faq)、[BSI](https://bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Quantentechnologien-und-Post-Quanten-Kryptografie/quantentechnologien-und-post-quanten-kryptografie.html)、[ANSSI](https://cyber.gouv.fr/en/technological-and-cybersecurity-challenges/post-quantum-cryptography/)、[二重がけの各国比較](https://postquantum.com/pqc-migration-timelines/hybrid-vs-pure-pqc-compliance/)、[OMB M-26-15](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf)
+- 各社の対応：[PAN-OS の VPN](https://docs.paloaltonetworks.com/network-security/quantum-security/administration/quantum-security-concepts/how-rfc-9242-and-rfc-9370-resist-quantum-computing-threats)、[FortiOS 8.0](https://docs.fortinet.com/document/fortigate/8.0.0/administration-guide/238852)、[F5 の鍵交換の追加](https://www.f5.com/company/blog/f5-extends-nist-compliant-pqc-cipher-support)、[Akamai の署名の解説](https://www.akamai.com/blog/security/digital-signatures-traditional-post-quantum-cryptographic)、[Lattice の製品](https://www.latticesemi.com/Blog/2025/10/09/14/54/Setting-the-Standard-Industry-First-PQC-Ready-FPGA)、[Lattice の製品ページ](https://latticesemi.com/en/Products/FPGAandCPLD/MachXO5-NX)、[Rambus](https://www.rambus.com/quantum-safe-cryptography/qse-ip-86/)、[SEALSQ](https://quantumcomputingreport.com/sealsq-unveils-quantum-shield-qs7001-first-chip-with-hardware-embedded-nist-pqc-algorithms/)、[Thales](https://cpl.thalesgroup.com/blog/encryption/luna-hsm-pqc-quantum-safe-encryption)、[ST](https://www.st.com/content/st_com/en/about/innovation-and-technology/security/quantum-ready-security.html)、[Infineon](https://www.allaboutcircuits.com/news/infineon-upgrades-its-control-mcus-for-post-quantum-cryptography-transition/)、[Chrome の証明書の方針](https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/)
+- 確かめられなかったもの：HQC の標準の草案が出たかどうか、FN-DSA の標準が確定したかどうか、Lattice の部品が現地で方式を入れ替えられる仕組み、Fortinet の VPN での署名の対応の細目、A10 の署名の予定。
+
 ## このあと
 
 - 量子の枠は 12-02 から一時停止（ユーザー：「量子はもうちょい待ち」）。`plan_live.py` の `HOLD` に入れてある。合図があったら `HOLD` から外す。お金（38.63ドル）は枠に残り、再開後は残り日数で割って使う。小口の見張りは `flow_small.py`（毎朝のまとめに出る）。
-- 追加17 の確かめ：週末のまとめで `x_pqc_chain.py --names` を回し直し、話題がラベルの株から受け取る側へ移ったかを比べる。
+- 追加17・18 の確かめ：週末のまとめで `x_pqc_chain.py --names` と `--routes` を回し直し、話題がラベルの株から受け取る側へ移ったか、別の方式（HQC など）の話が株に結びついたかを比べる。`--names` の基準は 11-29 までに直したので、追加17 の11月の数字とは少しずれる。
 - 5つ目の枠（1割）は未定。決まるまでセキュリティ側（追加13）。候補：IEF、KR、CI など。
 - 月曜の注文（日本時間 11-30 23:47）は、セキュリティ6割＋NOC・MCD・PEP・量子の形で出す。直前に空回しで確かめる。Webull の接続の期限は 12-01 ごろ。切れていたらユーザーにアプリでの再承認を頼む。
 - 返事が来たときの手順は「追加12」のとおり（`plan_live.py` の `SLOTS` を替える、空回し、全体像のページを直す）。
