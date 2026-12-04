@@ -888,9 +888,79 @@ Webull との接続は生きている。11-27 の終値で判定：FFIV 9.19ド�
 - 勧めの修正（12-03 夜）：60日の目で見れば、ユーザーの見方は数字と合う。買えるものが無い日に軸を半分のペースで買う予備の決まりは、見送らずに続ける方がよい。逃げ先（GEN など）へ寄せる理由は、この場面では弱い。
 - 読み：持ち分は持ったままでよい。新しく買う分は、急いで追う理由も、やめる理由も数字からは出てこない。今の決まり（線の上と順位95以上は買わない）のまま、戻りを待つ。ただし順位は自分の2年の中での位置なので、評価の切り上げが続くと軸は長く買えないままになり、12-18 までにセキュリティの枠はかなり余る見込み。余りをどうするか（期間を延ばす・ほかへ回す）は別に決める必要がある。
 
+## 追加17：耐量子暗号の「重い鍵」がブラウザに入ると次に何が起きるか。その因果を切り出せる銘柄は（12-04、ユーザーの問い）
+
+X の数え方は `draft/x_pqc_chain.py`（`--crowd`、`--names`、`--read`）。値動きは Webull の日足（12-03 の終値）。事実の裏取りは調べもの2本（通信側、部品側）。NSA のサイトは読めなかった（403）ので、勧告の中身は報道経由。私は Anthropic のモデルで、下の Anthropic に関する記述は報道と公開ページの内容だけ。
+
+**きっかけ（報道と公開ページ）**
+
+- 11-30、Anthropic が格子暗号の解読に関する論文を公表。Cloudflare は「純粋に理論的」と評価（12-01）。
+- 12-02、NSA の勧告「Immediate Actions to Push Toward Post-Quantum」。対象は国家安全保障システムの持ち主と納入業者で、新しい期限は無い。求めた行動は6つ：暗号の棚卸し、TLS 1.3 と承認済みの設定、耐量子の認証局と信頼の起点、証明書の出し直しとソフト・ファームウェアの署名し直し、更新（古い初期設定を残さない）、更新できない機器の隔離と古い暗号の通信の見張り。ブラウザへの言及は無い。
+- 同日、ONCD・NSA・CISA の共同声明は「差し迫った広い脅威ではない」。Amazon、Anthropic、Apple、Cloudflare、Google、Microsoft、OpenAI、Oracle が移行を急ぐよう共同で呼びかけた。Cloudflare の CEO は X で、全面対応の目標を 2029年から2027年へ前倒ししたと投稿。
+
+**前提の確認：鍵はもうブラウザに入っている。重いのは、これから入る署名と証明書**
+
+- 鍵交換（X25519MLKEM768）は Chrome が2024年、Firefox が2024年11月、Safari が2025年秋から標準。Cloudflare に来る人の通信の 73% がすでに耐量子（12-01）。増えた重さは片道約 1.2KB（従来は 32 バイト）で、Chrome の計測では接続の遅れが真ん中で 4%。
+- 署名を ML-DSA に替えると、1回の接続で +15〜17KB。10KB を超えると往復が1回増え、6割以上遅くなる（Cloudflare）。
+- Chrome の答え（2026-02-27）：重い証明書は公開のルートストアに入れない。証明書の仕組みごと Merkle Tree Certificates に替える。2027年1〜3月に試行、7〜9月に専用のルートストア、発行は自動（ACME）だけ。Cloudflare と Let's Encrypt は無料で出す予定。証明書の有効期間は2029年に47日まで縮む。
+- サーバー側は遅れている。Cloudflare の後ろにあるサーバーで対応済みは 12.8%、上位100万サイトのうち Cloudflare 以外では 22%（F5 Labs）。
+- 途中の機器は先に壊れた。大きくなった最初の通信で不具合を出した製品に Zscaler、Palo Alto、Cisco、Broadcom が載っている（tldr.fail、どれも修正済み）。
+
+**重さが落ちる場所と、受け取る側・払う側**（12-03 は1日の値動き。X は「会社名＋量子の言葉」の投稿、1日あたり、11月 → 12-02 以降）
+
+| 鎖 | 起きること | 上場している会社 | 値段を取れるか | 12-03 | X |
+|---|---|---|---|---|---|
+| 1 証明書の作り直し | 有料の証明書が要らなくなる方向。管理の自動化が要る | 払う側：GDDY、VRSN（DNS の署名は 2,420 バイトで、1,232 バイトの上限を超える）。受け取る側は PANW の中（旧 Venafi）と非上場（Keyfactor、DigiCert） | 受け取る側を単独で買えない | GDDY -5.0、VRSN -2.2 | 1.2、0.8 |
+| 2 遅れたサーバーの前に置く中継 | 直せないアプリの前で耐量子の通信を受ける | FFIV、ATEN、RDWR、NET、AKAM、FSLY | CDN は無料の標準機能。箱は版上げで済む（A10「新しい機械は不要」）。政府が求める強い組み合わせは新しい版だけ（F5 v21.1、A10 ACOS 7.0.3） | FFIV +18.1、ATEN +0.1、RDWR +7.8、NET +13.2、AKAM +6.8、FSLY +8.7 | FFIV 0.0→13、ATEN 0.1→0、RDWR 0.1→0.4、NET 49→2,168、AKAM 0.3→9.5 |
+| 3 通信を開けて調べる機器 | 対応しないと調べられない。開けるたびに計算が増える | PANW、FTNT、CHKP、ZS、NTSK | ほぼ追いつくための費用。有料の製品にしたのは PANW だけ。ZS は CRWD に株式交換で買われる途中で、値動きは CRWD と同じ | PANW +14.2、FTNT +11.3、CHKP +8.3、ZS +14.3、NTSK +30.8 | PANW 1.3→180、FTNT 0.6→92、CHKP 0.1→3.2 |
+| 4 棚卸し（NSA の行動の1番目） | どこに古い暗号があるか調べる | QLYS、TENB（軸の2銘柄）、IBM、PANW。RPD は機能が見つからない | 既存の製品の中の機能で、別売りは見つからない。範囲は TLS（TENB は SSH も）。専用の道具は PANW と IBM で、検査の結果を材料として取り込む | QLYS +15.4、TENB +12.2、RPD +2.9、IBM +8.7 | QLYS 0.1→5.1、TENB 0.1→9.5 |
+| 5 更新できない機器を囲う | 暗号は替えずに、網を区切って見張る（NSA の行動の6番目） | AKAM（Guardicore。12-03 の自社の記事でこの使い方を勧めた）、ZS。見張りの専業は非上場 | 既存の製品の売り文句が増える | AKAM +6.8 | 上と同じ |
+| 6 小さい部品 | カードの応答は 2,438 バイト以上になり、256 バイトの上限を超える。TPM や車・機械のマイコンも新しい部品が要る | STM、Infineon、NXPI、MCHP | 新しい部品は出ている（ST は11月）。会社全体から見ると小さい。EMVCo はカードへの脅威を2040年より先と見る | STM +5.8、NXPI +8.8、MCHP +8.1 | STM 0.3→9.9、NXPI 0.1→7.1 |
+| 7 書き換えられない起動部分 | 2027年から、新しい政府向け製品は古い方式を焼き込めない（NSA の FAQ、報道経由） | LSCC、RMBS | LSCC は「機械を替えずに後付け」を売る。経営陣は売上が伸びるのを2028年と言う。12-02 に取締役が売却 | LSCC +18.1、RMBS +7.4 | LSCC 0.1→29、RMBS 0.1→20 |
+| 8 ファームウェアの署名 | 政府が選んだ方式（LMS・XMSS）は、鍵を専用の機械から出せない（NIST SP 800-208） | Thales（パリ）、MRVL（ごく一部）。Entrust、Utimaco は非上場 | 新しい HSM はソフトの更新で対応できる。入れ替えの理由は FIPS 140-2 の失効と重なる | MRVL +4.9 | MRVL 1.0→12 |
+| 9 政府の暗号機と入れ替えの作業 | 2030年末までに対応か廃棄（国防総省の戦略、報道経由） | 機械：GD、LHX、VSAT。作業：BAH、SAIC、LDOS、CACI | 陸軍の調達枠は FY27 要求で 42% 減、新型の納入は2028年1月から。機械は現地でソフト更新できる | GD +0.7、LHX +1.3、VSAT +2.5、NOC +3.5、LMT +1.9 ／ BAH +11.3、SAIC +12.8、LDOS +6.7 | GD 0.3→1.2、BAH 0.2→2.8 |
+| 10 1バイトごとに料金がかかる所 | 署名が約35倍になり、同じ枠に入る取引が減る（私の見立て） | 暗号資産に連なる株 | 払う側 | MSTR -15.5、COIN -9.9 | BTC は一番多く挙がった |
+| ラベルだけ | 「量子」の名前で買われた | ARQQ、QUBT、IONQ（子会社の量子鍵配送）、LAES | 米国の方針は量子鍵配送と共通鍵の方式を勧めていない（OMB M-26-15 ほか）。ARQQ の年の売上は約100万ドル | ARQQ +39.1、IONQ +20.3、LAES +17.3 | ARQQ 2.7→116、LAES 22→120 |
+
+X の一般の話題（耐量子暗号の投稿 702件）に付いていたティッカー：BTC 30、NET 16、ETH 12、PANW 12、CRWD 10、BB 9、ARQQ 8、IBM 8、LAES 7、IONQ 7、ZS 7、FTNT 6、STM 6、NXPI 4、LSCC 3。FFIV、ATEN、AKAM、RMBS、KEYS、GD、LHX、VSAT、BAH、VRSN、GDDY は 0件。
+
+**筋書きと合わない事実**
+
+- どの会社も需要を数字で言っていない。10〜11月の決算説明で F5、A10、Akamai、Cloudflare、Qualys、Tenable、Check Point は量子に触れていない。数字があるのは Lattice（2028年）と PANW（2月、催しの参加者数）だけ。
+- 予算は付いていない。大統領令（6-22）は「予算の範囲で」、OMB は「機器の入れ替えの時期に合わせる」、GAO（10月）は24省庁のうち21が資金を一部しか特定できていないと報告。民間の見積もりでは市場は2026年で約6億ドル。
+- 実績にはまだ出ていない。Thales のサイバー部門は横ばい、Infineon の安全チップ部門は前の期より 9% 減、IBM Z は 20% 減。
+- 防衛の中で動いたのは作業を請ける会社で、機械を作る会社は動いていない。
+- 今回のきっかけは量子計算機ではなく、格子暗号そのものへの疑い。疑いが強まると、古い方式との二重がけが長く残り、ハッシュを使う署名（もっと重い）が増え、「また替えられること」が売り物になる。方式を焼き込んだ部品（LAES など）には逆風、書き換えられる部品（LSCC）と棚卸し・証明書の自動化には追い風（私の見立て）。
+
+**センチメントが上がったときの二次の影響（一般）**
+
+- お金は最初に名前で動く（量子の名が付く小型株、誰でも知っている大手）。次に「実際に受け取る会社」、その次に「払わされる会社」が見られる。今回は払う側（暗号資産、認証局）が同じ日に下げた。
+- 株価が上がると、株で買う買収がしやすくなる（CRWD による ZS、11-23 発表）。足りない部品を持つ中型株は買われる側になりやすい。PANW は証明書の管理（CyberArk・Venafi）をすでに買った。残っている部品は棚卸しで、QLYS・TENB・RPD がその位置にいる（私の推測。根拠になる報道は無い）。
+- 小型株は上がったところで増資や内部者の売りが出やすい（LSCC の取締役の売却は 12-02）。
+- 新しい予算が無いので、移行のお金はほかの項目から回るか、機器の入れ替えに乗る。暗号と関係の薄い会社（GEN は 12-03 に -0.4%）には回らない。
+- 全銘柄が上がりすぎの線を超えた状態が長引き、今の決まりでは買えない日が続く（追加16）。
+
+**読み**
+
+- 因果をそのまま切り出せる上場株は少ない。いちばんきれいな会社は非上場か米国外（Thales、Yubico、Keyfactor、DigiCert、Entrust）。
+- 上場株の中で、鎖が製品に直接かかり、値段も取れる順：FFIV（中継、政府向けは新しい版が必要）、LSCC（起動部分、ただし2028年）、PANW（唯一の有料製品と証明書の管理、ただし会社全体から見ると小さい）。どれも 12-03 に大きく上げ、X でも名前が出始めた。
+- 鎖がかかるのに X でほぼ名前が出ていない：ATEN（製品は出荷済み、12-03 は +0.1%。ただし20日で +44.6%、割高の順位 93.8）、AKAM（囲う側、順位 58.8、ただし今の決まりの質の条件を満たさない）、RDWR（製品が遅れている）、CHKP（機能はあるが売上は -1%）。
+- 今の決まりとの関係：FFIV、ATEN、AKAM、RDWR、CHKP、NET、PANW、FTNT は22銘柄の中にあり、条件を満たせば今の決まりのまま買われる。FFIV は保有中。軸の QLYS・TENB は鎖4（棚卸し）にいるが、新しい売上ではなく、解約されにくくなる材料と見る。決まりを変える理由は、この調べものからは出てこない。
+- 追加16 の結果（急騰の後、先に上げた半分と遅れた半分は60日後どちらも +9.0%）からは、「まだ名前が出ていない株を先に買う」に過去の裏づけは無い。
+- 確かめ方：筋書きが正しければ、X の話題はラベルの株（ARQQ、IONQ）から受け取る側（FFIV、LSCC、AKAM、ATEN）へ移る。週末のまとめで `x_pqc_chain.py --names` を回し直して比べる。
+
+**出どころ**
+
+- きっかけ：[CISA の共同声明](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities)、[各社の共同声明（OpenAI のページ）](https://openai.com/index/joint-statement-post-quantum-cryptography/)、[The Record](https://therecord.media/cisa-oncd-nsa-cryptography-warnings-quantum-resistance-guidance)、[The Hacker News](https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html)、[SecurityWeek](https://www.securityweek.com/governments-tech-giants-urge-faster-transition-to-post-quantum-cryptography/)、[Cloudflare](https://blog.cloudflare.com/pq-is-still-safe/)、[StockTitan の 12-03 のまとめ](https://www.stocktitan.net/articles/stock-market-today-live-december-3-2026)
+- ブラウザと証明書：[Chrome の方針](https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/)、[Chromium の計測](https://blog.google/chromium/advancing-our-amazing-bet-on-asymmetric/)、[Cloudflare の2025年のまとめ](https://blog.cloudflare.com/pq-2025/)、[Cloudflare の認証局](https://blog.cloudflare.com/pq-ca-with-mtcs/)、[サーバー側の対応](https://blog.cloudflare.com/automatic-key-exchange-for-origins/)、[F5 Labs](https://www.f5.com/labs/articles/2026-state-of-pqc-on-the-web)、[tldr.fail](https://tldr.fail/)、[RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)、[DNSSEC](https://blog.cloudflare.com/post-quantum-dnssec-1111/)、[証明書の有効期間](https://www.digicert.com/blog/tls-certificate-lifetimes-will-officially-reduce-to-47-days)
+- 会社：[F5 v21.1](https://www.f5.com/company/blog/f5-big-ip-v21-1-is-now-generally-available-bringing-pqc-and-ai-security-enhancements)、[A10](https://www.a10networks.com/blog/post-quantum-cryptography-comes-to-a10-ssl-tls-data-plane/)、[Akamai](https://www.akamai.com/blog/security/2026/dec/post-quantum-readiness-akamai-deployment)、[Palo Alto](https://www.paloaltonetworks.com/blog/2026/01/introducing-quantum-safe-security/)、[Fortinet](https://docs.fortinet.com/document/fortigate/8.0.2/administration-guide/771310/post-quantum-cryptography-support-in-ssl-deep-inspection)、[Check Point](https://blog.checkpoint.com/innovation/quantum-safe-cyber-security-current-capabilities-and-the-road-ahead/)、[Netskope](https://docs.netskope.com/en/post-quantum-cryptography-support)、[Qualys](https://docs.qualys.com/en/certview/latest/assets_certificates/pqc_details.htm)、[Tenable](https://www.tenable.com/blog/assess-your-post-quantum-readiness-with-tenable-one)、[IBM](https://newsroom.ibm.com/2026-12-03-ibm-ceo-urges-immediate-action-on-post-quantum-security,-points-to-technology-and-expertise-available-today)、[CRWD と ZS](https://www.helpnetsecurity.com/2026/11/23/crowdstrike-zscaler-43-9-billion-acquisition)、[Lattice の決算説明](https://www.investing.com/news/transcripts/earnings-call-transcript-lattice-semiconductor-tops-q3-2026-estimates-shares-jump-93CH-4993170)、[Lattice の取締役の売却](https://www.basisreport.com/news/lscc-lattice-semiconductor-nsa-warning-director-sale)、[SEALSQ](https://finviz.com/news/403014/sealsq-corp-announces-9m-2026-preliminary-revenue-of-163-million-up-65-year-on-year-reaffirms-fy-2026-revenue-guidance-of-27-million-to-36-million)、[Arqit](https://www.globenewswire.com/news-release/2026/10/08/3377280/0/en/index.html)
+- 部品と政府：[OMB M-26-15](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf)、[大統領令 14412](https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/)、[NSA の説明資料](https://cryptologicfoundation.org/wp-content/uploads/2026/03/Dr.-Morgan-Stern-QRC_NCF_Conf_20260317.published.pdf)、[GAO](https://www.gao.gov/assets/gao-27-108740-highlights.pdf)、[NIST SP 800-208](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-208.pdf)、[カードの上限](https://thesai.org/Downloads/Volume17No10/Paper_28-Protocol_Constraints_on_Post_Quantum_Migration.pdf)、[HSM と起動鍵](https://www.digicert.com/blog/do-pqc-certificates-require-quantum-safe-hsms)、[陸軍の調達枠](https://www.highergov.com/budget/communications-security-comsec-604d165)、[市場の見積もり](https://www.marketsandmarkets.com/PressReleases/post-quantum-cryptography.asp)
+- 確かめられなかったもの：F5 の新しい版が古い機械で動かないという話（調べものの推測で、裏は取れていない）、ST の「2030年に約30億ドル」（検索の要約だけ）。どちらも上の読みには使っていない。
+
 ## このあと
 
 - 量子の枠は 12-02 から一時停止（ユーザー：「量子はもうちょい待ち」）。`plan_live.py` の `HOLD` に入れてある。合図があったら `HOLD` から外す。お金（38.63ドル）は枠に残り、再開後は残り日数で割って使う。小口の見張りは `flow_small.py`（毎朝のまとめに出る）。
+- 追加17 の確かめ：週末のまとめで `x_pqc_chain.py --names` を回し直し、話題がラベルの株から受け取る側へ移ったかを比べる。
 - 5つ目の枠（1割）は未定。決まるまでセキュリティ側（追加13）。候補：IEF、KR、CI など。
 - 月曜の注文（日本時間 11-30 23:47）は、セキュリティ6割＋NOC・MCD・PEP・量子の形で出す。直前に空回しで確かめる。Webull の接続の期限は 12-01 ごろ。切れていたらユーザーにアプリでの再承認を頼む。
 - 返事が来たときの手順は「追加12」のとおり（`plan_live.py` の `SLOTS` を替える、空回し、全体像のページを直す）。
