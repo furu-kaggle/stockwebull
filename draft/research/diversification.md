@@ -1048,10 +1048,45 @@ X の数え方は `draft/x_pqc_chain.py --routes`（基準は 11-01〜11-29。11
 - 各社の対応：[PAN-OS の VPN](https://docs.paloaltonetworks.com/network-security/quantum-security/administration/quantum-security-concepts/how-rfc-9242-and-rfc-9370-resist-quantum-computing-threats)、[FortiOS 8.0](https://docs.fortinet.com/document/fortigate/8.0.0/administration-guide/238852)、[F5 の鍵交換の追加](https://www.f5.com/company/blog/f5-extends-nist-compliant-pqc-cipher-support)、[Akamai の署名の解説](https://www.akamai.com/blog/security/digital-signatures-traditional-post-quantum-cryptographic)、[Lattice の製品](https://www.latticesemi.com/Blog/2025/10/09/14/54/Setting-the-Standard-Industry-First-PQC-Ready-FPGA)、[Lattice の製品ページ](https://latticesemi.com/en/Products/FPGAandCPLD/MachXO5-NX)、[Rambus](https://www.rambus.com/quantum-safe-cryptography/qse-ip-86/)、[SEALSQ](https://quantumcomputingreport.com/sealsq-unveils-quantum-shield-qs7001-first-chip-with-hardware-embedded-nist-pqc-algorithms/)、[Thales](https://cpl.thalesgroup.com/blog/encryption/luna-hsm-pqc-quantum-safe-encryption)、[ST](https://www.st.com/content/st_com/en/about/innovation-and-technology/security/quantum-ready-security.html)、[Infineon](https://www.allaboutcircuits.com/news/infineon-upgrades-its-control-mcus-for-post-quantum-cryptography-transition/)、[Chrome の証明書の方針](https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/)
 - 確かめられなかったもの：HQC の標準の草案が出たかどうか、FN-DSA の標準が確定したかどうか、Lattice の部品が現地で方式を入れ替えられる仕組み、Fortinet の VPN での署名の対応の細目、A10 の署名の予定。
 
+## 追加19：追加17・18 の候補を、割安か割高か・すでに値段に入っているかで並べる（12-04、ユーザーの問い）
+
+`draft/pqc_value.py`（12-03 の終値、今の決まりと同じ物差し）と `draft/x_pqc_chain.py --names`（基準を 11-29 までに直した数え直し）。
+
+- 割高の順位：売上の何倍で買われているかを、その銘柄自身の2年の中で順位にしたもの（100 がいちばん割高）。今の決まりは 95 以上を買わず、80 以上は半分。
+- 線より上：20日の平均＋ばらつき1つ分の線を、終値が何%超えているか。今の決まりは線より上と、5日で +15% 以上を買わない。
+- X：会社名＋量子の言葉の投稿、1日あたり、11-01〜11-29 → 12-02 以降。
+
+| 銘柄 | 売上の倍率（2年の真ん中） | 割高の順位 | 線より上 | 5日 | 20日 | X | 質 | 保有 | 判定 |
+|---|---|---|---|---|---|---|---|---|---|
+| RMBS | 11.6（13.5） | 24.8 | +1.9% | +22.1% | +1.4% | 0.1 → 19 | ○ | － | 割安寄り。値段は5日分だけ入った |
+| MCHP | 6.5（8.0） | 25.6 | +5.7% | +15.9% | -10.6% | 0.0 → 3.9 | ○ | － | 割安寄り。ほぼ入っていない |
+| CHKP | 6.7（7.8） | 40.4 | +6.8% | +7.6% | +19.6% | 0.0 → 3.5 | × | － | ふつう。ほぼ入っていない |
+| AKAM | 3.5（3.2） | 58.8 | +7.9% | +14.4% | +18.0% | 0.3 → 9.4 | × | － | ふつう。少し入った |
+| IBM | 3.7（3.5） | 67.6 | +8.3% | +12.8% | +8.7% | 33 → 223 | × | － | ふつう。話題は多い |
+| STM | 3.0（2.2） | 70.2 | -1.6% | +12.8% | -1.7% | 0.3 → 10 | ○ | － | ふつう。線の内側。入っていない |
+| LSCC | 25.0（20.3） | 73.4 | +17.3% | +46.6% | +34.2% | 0.1 → 29 | ○ | － | ふつう。大きく入った |
+| FFIV | 6.6（5.8） | 76.8 | +15.4% | +23.6% | +18.9% | 0.0 → 13 | ○ | 21.62ドル | ふつう。入った |
+| FTNT | 15.5（12.7） | 82.8 | +14.6% | +21.9% | +27.2% | 0.5 → 78 | ○ | 37.12ドル | 割高。入った |
+| NXPI | 5.3（4.5） | 87.8 | +6.8% | +18.1% | +8.2% | 0.2 → 7.0 | ○ | － | 割高。入った |
+| ATEN | 7.8（5.2） | 93.8 | +2.8% | +10.5% | +44.6% | 0.1 → 0 | ○ | － | 割高。耐量子暗号の話は入っていないが、別の理由で上げた後 |
+| NET | 48.4（34.8） | 97.0 | +13.4% | +31.9% | +40.2% | 3.4 → 2,291 | × | － | かなり割高。大きく入った |
+| PANW | 29.4（15.7） | 100 | +18.2% | +29.7% | +32.7% | 0.7 → 171 | ○ | － | かなり割高。大きく入った |
+| QLYS | 12.0（7.9） | 100 | +15.1% | +24.1% | +15.6% | 0.1 → 5.1 | ○ | 74.54ドル | かなり割高。値段は入った。話題は少ない |
+| TENB | 6.1（3.9） | 100 | +14.9% | +22.5% | +18.2% | 0.1 → 9.0 | ○ | 74.94ドル | かなり割高。値段は入った。話題は少ない |
+| RDWR | 5.5（3.8） | 100 | +10.1% | +12.4% | +23.3% | 0.0 → 0.4 | ○ | － | かなり割高。話題は無い |
+| GDDY | 2.5（3.7） | 19.6 | -13.4% | -6.6% | -17.0% | 0.1 → 1.2 | × | － | 割安。払う側 |
+| VRSN | 17.3（15.3） | 97.2 | +1.2% | +2.2% | +3.0% | 0.0 → 0.8 | × | － | かなり割高。払う側 |
+| GEN | 3.6（3.7） | 46.8 | +1.9% | +3.8% | +1.8% | 0.1 → 1.6 | ○ | 55.00ドル | ふつう。関係が薄く、入っていない |
+
+- LAES と ARQQ は決算の数字が取れず、順位を出せない。5日で +229.9%、+134.9%。QUBT は買収で売上が跳ねたので順位（3.2）に意味が無い。
+- 因果がきれいな銘柄（PANW、LSCC、FFIV）ほど割高で、値段にも入っている。割安寄りで入っていないのは、耐量子暗号が会社の一部でしかない部品の会社（RMBS、MCHP、STM）と、質の条件を満たさない会社（CHKP、AKAM）。
+- 順位は自分の2年の中での位置。RMBS（高値から -50.7%）と MCHP（-34.0%）が割安寄りなのは本業の事情で、耐量子暗号とは関係が無い。
+- 今の決まりの4条件（順位 80 未満、線の内側、5日で +15% 未満、質）を全部満たすのは STM だけで、22銘柄の外。22銘柄の中には今日買える銘柄が無く、軸を半分のペースで買う予備の動きになる。
+
 ## このあと
 
 - 量子の枠は 12-02 から一時停止（ユーザー：「量子はもうちょい待ち」）。`plan_live.py` の `HOLD` に入れてある。合図があったら `HOLD` から外す。お金（38.63ドル）は枠に残り、再開後は残り日数で割って使う。小口の見張りは `flow_small.py`（毎朝のまとめに出る）。
-- 追加17・18 の確かめ：週末のまとめで `x_pqc_chain.py --names` と `--routes` を回し直し、話題がラベルの株から受け取る側へ移ったか、別の方式（HQC など）の話が株に結びついたかを比べる。`--names` の基準は 11-29 までに直したので、追加17 の11月の数字とは少しずれる。
+- 追加17・18 の確かめ：週末のまとめで `x_pqc_chain.py --names` と `--routes` を回し直し、話題がラベルの株から受け取る側へ移ったか、別の方式（HQC など）の話が株に結びついたかを比べる。`--names` の基準は 11-29 までに直したので、追加17 の11月の数字とは少しずれる（直した数字は追加19）。`pqc_value.py` も回し直す。
 - 5つ目の枠（1割）は未定。決まるまでセキュリティ側（追加13）。候補：IEF、KR、CI など。
 - 月曜の注文（日本時間 11-30 23:47）は、セキュリティ6割＋NOC・MCD・PEP・量子の形で出す。直前に空回しで確かめる。Webull の接続の期限は 12-01 ごろ。切れていたらユーザーにアプリでの再承認を頼む。
 - 返事が来たときの手順は「追加12」のとおり（`plan_live.py` の `SLOTS` を替える、空回し、全体像のページを直す）。
