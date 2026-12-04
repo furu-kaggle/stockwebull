@@ -17,7 +17,8 @@ Each link of that chain has companies that would be paid for the fix (CHAINS bel
 
 Counting: the newest posts are paged until PAGES pages (about 20 posts each). When a period fills the pages, the
 rate is the posts found divided by the time they span; otherwise the posts divided by the whole period.
-Posts are kept in cache/x_pqc_chain.csv (--names), cache/x_pqc_crowd.csv (--crowd) and cache/x_pqc_routes.csv (--routes).
+Posts are kept in cache/x_pqc_chain.csv (--names), cache/x_pqc_crowd.csv (--crowd) and cache/x_pqc_routes.csv (--routes);
+the table of --names also goes to cache/x_pqc_names.csv, which pqc_value.py reads.
 
 Usage: python draft/x_pqc_chain.py --crowd | --names | --routes | --read "QUERY" [--since 2026-12-02] [--pages 5]
 """
@@ -120,6 +121,7 @@ def names(since, until, pages):
     pd.concat([d[1] for d in done]).to_csv(os.path.join(HERE, "cache", "x_pqc_chain.csv"), index=False)
     t = pd.DataFrame([d[0] for d in done])
     t["times"] = t.after_day / t.before_day.where(t.before_day > 0)
+    t.drop(columns="top").assign(since=since, until=until).to_csv(os.path.join(HERE, "cache", "x_pqc_names.csv"), index=False)
     pd.set_option("display.width", 320, "display.max_colwidth", 240, "display.float_format", "{:.1f}".format)
     print(f"posts with the company and a quantum word: a day in November, a day since {since}, and how many times more (capped: b/a = the pages filled before/after)")
     print(t[["link", "name", "before", "before_day", "after", "after_day", "times", "after_views", "capped"]].to_string(index=False))

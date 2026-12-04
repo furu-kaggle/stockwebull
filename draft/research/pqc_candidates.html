@@ -1,0 +1,668 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  /* Layout: a reading column of the conclusion, four count tiles, a wide table of price measures, a short guide to
+     reading a balance sheet with a wide table of its figures, then the companies as cards in four groups. */
+  .pq { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); min-width: 0; }
+  .pq-head { display: grid; gap: var(--cds-gap-sm); }
+  .pq-title { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); text-wrap: balance; }
+  .pq-lede { margin: 0; max-width: 44em; font-size: var(--cds-font-size-body); line-height: 1.8; }
+  .pq-say { margin: 0; max-width: 44em; font-size: var(--cds-font-size-body); line-height: 1.8; }
+  .pq-num { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+  .pq-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+  .pq-tile { display: grid; gap: var(--cds-gap-xs); align-content: start; min-width: 0; padding: var(--cds-pad-lg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .pq-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .pq-tile-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .pq-tile-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .pq-section { display: grid; gap: var(--cds-gap-sm); min-width: 0; }
+  .pq-h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+  .pq-sub { margin: 0; max-width: 52em; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.7; }
+  .pq-small { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); white-space: nowrap; }
+  .pq-table-wrap { overflow-x: auto; min-width: 0; }
+  .pq-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .pq-table th, .pq-table td { padding: 7px 7px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--color-border-line); }
+  .pq-table th:first-child, .pq-table td:first-child { text-align: left; padding-left: 0; }
+  .pq-table th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); vertical-align: bottom; }
+  .pq-table .pq-left { text-align: left; }
+  .pq-sym { font-weight: var(--cds-font-weight-medium); margin-right: 8px; }
+  .pq-co { color: var(--color-fg-muted); }
+  .pq-chip { display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; font-size: var(--cds-font-size-caption); font-weight: 400; color: var(--color-fg); white-space: nowrap; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 999px; }
+  .pq-chip::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--cds-chart-muted); }
+  .pq-ok::before { background: var(--color-ok); }
+  .pq-warn::before { background: var(--color-warn); }
+  .pq-bad::before { background: var(--color-bad); }
+  .pq-defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--cds-gap-md); margin: 0; }
+  .pq-def { display: grid; gap: var(--cds-gap-xs); align-content: start; min-width: 0; padding: var(--cds-pad-md); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .pq-def dt { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+  .pq-def dd { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.7; }
+  .pq-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--cds-gap-md); align-items: start; }
+  .pq-card { display: grid; gap: var(--cds-gap-md); align-content: start; min-width: 0; padding: var(--cds-pad-lg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .pq-card-head { display: grid; gap: var(--cds-gap-sm); }
+  .pq-card-title { margin: 0; font-size: var(--cds-font-size-body); font-weight: 400; color: var(--color-fg-muted); }
+  .pq-card-title .pq-sym { font-size: var(--cds-font-size-heading); color: var(--color-fg); }
+  .pq-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); }
+  .pq-facts { display: grid; gap: var(--cds-gap-sm); margin: 0; }
+  .pq-fact { display: grid; gap: 2px; }
+  .pq-fact dt { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .pq-fact dd { margin: 0; font-size: var(--cds-font-size-caption); line-height: 1.75; }
+  .pq-bs { display: grid; gap: var(--cds-gap-sm); padding: var(--cds-pad-md); background: var(--color-panel); border-radius: var(--cds-radius); }
+  .pq-bs-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); }
+  .pq-bs-label { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+  .pq-bs-note { margin: 0; min-height: 1.75em; font-size: var(--cds-font-size-caption); font-weight: 400; line-height: 1.75; }
+  .pq-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-sm) var(--cds-gap-md); margin: 0; }
+  .pq-numbox { display: grid; gap: 2px; min-width: 0; }
+  .pq-numbox dt { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .pq-numbox dd { margin: 0; font-size: var(--cds-font-size-body); }
+  .pq-notes { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.8; }
+  .pq-notes summary { cursor: pointer; color: var(--color-fg); }
+  .pq-notes ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.4em; max-width: 60em; }
+</style>
+
+<div class="pq">
+  <header class="pq-head" id="head">
+    <h1 class="pq-title" id="title">耐量子暗号の候補銘柄</h1>
+    <p class="pq-lede" id="takeaway">耐量子暗号で名前が挙がる <b class="pq-num dash-skeleton" data-draw="sum-n" data-source="summary" data-field="n" data-row="0">—</b> 銘柄のうち、計画の買い条件を4つとも満たすのは <b class="pq-num dash-skeleton" data-draw="sum-passes" data-source="summary" data-field="passes" data-row="0">—</b> 銘柄（<b class="pq-num dash-skeleton" data-draw="sum-pass_names" data-source="summary" data-field="pass_names" data-row="0">—</b>）です。割安・割安寄りに入るのは <b class="pq-num dash-skeleton" data-draw="sum-cheap_names" data-source="summary" data-field="cheap_names" data-row="0">—</b>、貸借対照表が弱いのは <b class="pq-num dash-skeleton" data-draw="sum-weak_names" data-source="summary" data-field="weak_names" data-row="0">—</b> です。</p>
+    <p class="pq-say" id="reading"><b>12/3 の終値での読み。</b>製品が直接かかる3社（PANW、LSCC、FFIV）は、どれも上がりすぎの線を大きく超えていて、材料はすでに値段に入っています。割安の側に残っているのは半導体で、耐量子暗号は売上の小さな一部です。貸借対照表は多くの会社が強く、差が付くのは値段のほうです。弱い3社のうち TENB は計画の軸で保有中で、自社株買いが大きく、自己資本がマイナスです。</p>
+    <p class="pq-sub" id="asof">株価は <span class="pq-num dash-skeleton" data-draw="sum-day" data-source="summary" data-field="day" data-row="0">—</span> の終値、決算は各社のいちばん新しい四半期です。金額は億ドル。判定は下に書いた決まりで機械的に付けたもので、私の読みは「私の見立て」と書いた所だけです。</p>
+  </header>
+
+  <section class="pq-tiles" id="tiles">
+    <div class="pq-tile" id="tile-rich">
+      <span class="pq-tile-label">割高（順位が80以上）</span>
+      <span class="pq-tile-value dash-skeleton" data-draw="sum-rich" data-source="summary" data-field="rich" data-row="0">—</span>
+      <span class="pq-tile-note">銘柄。自分の過去2年と比べて</span>
+    </div>
+    <div class="pq-tile" id="tile-over">
+      <span class="pq-tile-label">上がりすぎの線より上</span>
+      <span class="pq-tile-value dash-skeleton" data-draw="sum-over" data-source="summary" data-field="over" data-row="0">—</span>
+      <span class="pq-tile-note">銘柄。計画はここでは買わない</span>
+    </div>
+    <div class="pq-tile" id="tile-jumped">
+      <span class="pq-tile-label">5日で15%以上の上げ</span>
+      <span class="pq-tile-value dash-skeleton" data-draw="sum-jumped" data-source="summary" data-field="jumped" data-row="0">—</span>
+      <span class="pq-tile-note">銘柄。計画はここでも買わない</span>
+    </div>
+    <div class="pq-tile" id="tile-strong">
+      <span class="pq-tile-label">貸借対照表が強い</span>
+      <span class="pq-tile-value dash-skeleton" data-draw="sum-strong" data-source="summary" data-field="strong" data-row="0">—</span>
+      <span class="pq-tile-note">銘柄。現金が借金以上で、現金が残る</span>
+    </div>
+  </section>
+
+  <section class="pq-section" id="price">
+    <h2 class="pq-h2">割安か割高か、すでに値段に入ったか</h2>
+    <p class="pq-sub">割高の順位は、株価が1株あたり売上の何倍かを、その会社自身の過去2年と比べた位置です。0 がいちばん安く、100 がいちばん高い。線は20日平均に値動きの幅1つ分を足した値段で、計画はこれより上では買いません。質は、売上の伸びが年8%以上で営業黒字かどうか。X は会社名と量子の言葉が入った英語の投稿の1日あたりの件数で、11月（11/29 まで）と 12/2 以降を比べています。安い順に並べています。</p>
+    <div class="pq-table-wrap">
+      <table class="pq-table" data-source="candidates" data-row-key="symbol">
+        <thead>
+          <tr>
+            <th data-field="symbol">銘柄</th>
+            <th data-field="rank">割高の順位</th>
+            <th data-field="value" class="pq-left">判定</th>
+            <th data-field="ps">売上の何倍<br>（2年の真ん中）</th>
+            <th data-field="over_band">線から</th>
+            <th data-field="d5">5日</th>
+            <th data-field="d20">20日</th>
+            <th data-field="priced" class="pq-left">値段に</th>
+            <th data-field="x_after">X の投稿<br>11月 → 今</th>
+            <th data-field="quality" class="pq-left">質の条件</th>
+            <th data-field="bs" class="pq-left">貸借対照表</th>
+            <th data-field="held">保有</th>
+          </tr>
+        </thead>
+        <tbody data-draw="price-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pq-section" id="balance">
+    <h2 class="pq-h2">貸借対照表の良さ</h2>
+    <p class="pq-sub">見る所は5つです。強い会社は、売上が止まっても借金で詰まらず、増資で株を薄めずに済みます。</p>
+    <dl class="pq-defs" id="balance-guide">
+      <div class="pq-def"><dt>現金と借金の差し引き</dt><dd>現金（預金と短期の運用）から借金（社債と借入）を引いた額。プラスなら、借金を今すぐ全部返せる。</dd></div>
+      <div class="pq-def"><dt>1年で残る現金</dt><dd>営業で稼いだ現金から設備投資を引いた残り（直近の4四半期）。プラスなら、借りたり株を出したりせずに回っている。売上に対する割合が高いほど厚い。</dd></div>
+      <div class="pq-def"><dt>借金を返す年数</dt><dd>借金を、営業で稼ぐ現金の何年分かで見たもの。3年を超えると重い。</dd></div>
+      <div class="pq-def"><dt>自己資本の割合</dt><dd>資産のうち、返さなくてよいお金の割合。マイナスは、赤字の積み重ねか自社株買いで資本を使い切った状態。</dd></div>
+      <div class="pq-def"><dt>のれんと無形資産の割合</dt><dd>買収のときに上乗せで払った分。大きいと、買収がうまくいかなかったときに損を出して資本が減る。</dd></div>
+      <div class="pq-def"><dt>判定の決まり</dt><dd>強い：差し引きがゼロ以上、残る現金がプラス、自己資本がプラスの3つとも。弱い：自己資本がマイナス、残る現金がマイナス、借金が3年分を超える、のどれか。その間がふつう。</dd></div>
+    </dl>
+    <div class="pq-table-wrap">
+      <table class="pq-table" data-source="candidates" data-row-key="symbol">
+        <thead>
+          <tr>
+            <th data-field="symbol">銘柄</th>
+            <th data-field="bs" class="pq-left">判定</th>
+            <th data-field="cash">現金</th>
+            <th data-field="debt">借金</th>
+            <th data-field="net">差し引き</th>
+            <th data-field="cfo">営業で<br>稼ぐ現金</th>
+            <th data-field="fcf">1年で<br>残る現金</th>
+            <th data-field="fcf_pct">売上に<br>対して</th>
+            <th data-field="debt_years">借金を<br>返す年数</th>
+            <th data-field="equity_pct">自己資本<br>の割合</th>
+            <th data-field="goodwill_pct">のれんと<br>無形の割合</th>
+            <th data-field="buyback">自社株買い<br>（1年）</th>
+            <th data-field="cap">時価総額</th>
+          </tr>
+        </thead>
+        <tbody data-draw="balance-body"></tbody>
+      </table>
+    </div>
+    <p class="pq-sub">金額は億ドル。強い順、その中では残る現金の割合が高い順です。自社株買いのマイナスは、株を新しく出したほうが多いことを表します。</p>
+  </section>
+
+  <section class="pq-section" id="group-direct">
+    <h2 class="pq-h2">製品が直接かかる3社</h2>
+    <p class="pq-sub">耐量子暗号への切り替えが、その会社の製品の売り物になる会社です。値段を取れる順に並べています。</p>
+    <div class="pq-cards">
+      <article class="pq-card" id="c-PANW">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-PANW-name"><span class="pq-sym">PANW</span>Palo Alto Networks</h3>
+          <div class="pq-chips" id="c-PANW-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=PANW">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=PANW">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=PANW">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-PANW-what"><dt>どんな会社</dt><dd>ファイアウォールの最大手。ネットワーク、クラウド、監視の3分野をまとめて1社で売り、買収で品ぞろえを広げてきた。証明書を管理する製品（旧 Venafi）も CyberArk の買収で手に入れた。</dd></div>
+          <div class="pq-fact" id="c-PANW-pqc"><dt>耐量子暗号との関係</dt><dd>耐量子暗号を有料の製品にした、ただ一つの大手（2026年1月）。中身は暗号の棚卸しと、更新できない古い機器の通信を包み直す中継。VPN の鍵交換は6系統に対応し、方式が替わっても付いていきやすい。</dd></div>
+          <div class="pq-fact" id="c-PANW-weak"><dt>弱いところ</dt><dd>会社全体の売上から見ると小さい。需要を数字では言っていない。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-PANW-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=PANW">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=PANW">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=PANW">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=PANW">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=PANW">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=PANW">—</dd></div>
+          </dl>
+        </div>
+      </article>
+      <article class="pq-card" id="c-LSCC">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-LSCC-name"><span class="pq-sym">LSCC</span>Lattice Semiconductor</h3>
+          <div class="pq-chips" id="c-LSCC-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=LSCC">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=LSCC">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=LSCC">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-LSCC-what"><dt>どんな会社</dt><dd>小さくて電力を食わない FPGA（出荷した後に回路を書き換えられる半導体）の専業。サーバー、通信機器、産業機械の基板で、起動や制御を受け持つ部品として使われる。</dd></div>
+          <div class="pq-fact" id="c-LSCC-pqc"><dt>耐量子暗号との関係</dt><dd>機器の起動部分を確かめる署名を、LMS・XMSS・ML-DSA・SLH-DSA までそろえる。2027年から政府向けの新製品は古い方式を焼き込めなくなる（NSA の FAQ、報道経由）ので、書き換えられる部品として「機械を替えずに後付け」を売る。</dd></div>
+          <div class="pq-fact" id="c-LSCC-weak"><dt>弱いところ</dt><dd>経営陣は、売上が伸びるのは2028年と言っている。12/2 に取締役が株を売った。計画の22銘柄の外。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-LSCC-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=LSCC">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=LSCC">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=LSCC">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=LSCC">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=LSCC">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=LSCC">—</dd></div>
+          </dl>
+        </div>
+      </article>
+      <article class="pq-card" id="c-FFIV">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-FFIV-name"><span class="pq-sym">FFIV</span>F5</h3>
+          <div class="pq-chips" id="c-FFIV-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=FFIV">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=FFIV">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=FFIV">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-FFIV-what"><dt>どんな会社</dt><dd>アプリの前に置く中継機（負荷分散の BIG-IP）の最大手。企業や官庁のデータセンターで、暗号の通信をここで受けて後ろのサーバーに渡す。売上は機械、ソフト、保守契約。</dd></div>
+          <div class="pq-fact" id="c-FFIV-pqc"><dt>耐量子暗号との関係</dt><dd>直せない古いアプリの前で、耐量子の通信を代わりに受ける位置にいる。政府が求める強い組み合わせは新しい版（v21.1）だけなので、版上げと保守契約を続ける理由になる（私の見立て）。</dd></div>
+          <div class="pq-fact" id="c-FFIV-weak"><dt>弱いところ</dt><dd>別売りの値段は無く、版上げで済む。10〜11月の決算説明では量子に触れていない。署名（ML-DSA の証明書）への対応は見つからなかった。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-FFIV-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=FFIV">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=FFIV">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=FFIV">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=FFIV">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=FFIV">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=FFIV">—</dd></div>
+          </dl>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="pq-section" id="group-free">
+    <h2 class="pq-h2">対応済みだが、無料か既存の機能の5社</h2>
+    <p class="pq-sub">対応は済んでいますが、追加の料金を取っていません。対応しないと客を失うので、追いつくための費用に近い会社です。</p>
+    <div class="pq-cards">
+      <article class="pq-card" id="c-NET">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-NET-name"><span class="pq-sym">NET</span>Cloudflare</h3>
+          <div class="pq-chips" id="c-NET-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=NET">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=NET">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=NET">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-NET-what"><dt>どんな会社</dt><dd>世界中の拠点でサイトの前に立ち、配信、防御、社内通信の保護をまとめて月額で売る。無料プランの利用者が多い。</dd></div>
+          <div class="pq-fact" id="c-NET-pqc"><dt>耐量子暗号との関係</dt><dd>耐量子の鍵交換を、全プランで無料の標準にしている。来る人の通信の73%がすでに耐量子（12/1）。新しい証明書（Merkle Tree Certificates）も無料で出す予定。CEO は全面対応の目標を2029年から2027年に前倒ししたと X に投稿した。</dd></div>
+          <div class="pq-fact" id="c-NET-weak"><dt>弱いところ</dt><dd>全部無料なので、耐量子暗号そのものからは売上が立たない。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-NET-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=NET">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=NET">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=NET">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=NET">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=NET">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=NET">—</dd></div>
+          </dl>
+        </div>
+      </article>
+      <article class="pq-card" id="c-FTNT">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-FTNT-name"><span class="pq-sym">FTNT</span>Fortinet</h3>
+          <div class="pq-chips" id="c-FTNT-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=FTNT">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=FTNT">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=FTNT">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-FTNT-what"><dt>どんな会社</dt><dd>ファイアウォールの出荷台数で最大手。自社設計のチップで安く速い機械を作り、中小企業から通信会社まで売る。機械に付く更新サービスの契約が売上の柱。</dd></div>
+          <div class="pq-fact" id="c-FTNT-pqc"><dt>耐量子暗号との関係</dt><dd>FortiOS 8.0 で、VPN の鍵交換（ML-KEM、FrodoKEM、BIKE）と、暗号を開けて中身を調べる検査を耐量子に対応させた。</dd></div>
+          <div class="pq-fact" id="c-FTNT-weak"><dt>弱いところ</dt><dd>OS の機能で、別売りは無い。対応しないと通信を調べられなくなるので、売上を足すというより守る側。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-FTNT-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=FTNT">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=FTNT">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=FTNT">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=FTNT">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=FTNT">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=FTNT">—</dd></div>
+          </dl>
+        </div>
+      </article>
+      <article class="pq-card" id="c-CHKP">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-CHKP-name"><span class="pq-sym">CHKP</span>Check Point Software</h3>
+          <div class="pq-chips" id="c-CHKP-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=CHKP">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=CHKP">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=CHKP">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-CHKP-what"><dt>どんな会社</dt><dd>イスラエルのファイアウォールの老舗。利益率が高く、稼いだ現金の多くを自社株買いに回す。売上の伸びは小さい。</dd></div>
+          <div class="pq-fact" id="c-CHKP-pqc"><dt>耐量子暗号との関係</dt><dd>ML-KEM の鍵交換に対応している。</dd></div>
+          <div class="pq-fact" id="c-CHKP-weak"><dt>弱いところ</dt><dd>対応は ML-KEM だけで、幅が狭い。10〜11月の決算説明では量子に触れていない。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-CHKP-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=CHKP">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=CHKP">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=CHKP">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=CHKP">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=CHKP">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=CHKP">—</dd></div>
+          </dl>
+        </div>
+      </article>
+      <article class="pq-card" id="c-AKAM">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-AKAM-name"><span class="pq-sym">AKAM</span>Akamai Technologies</h3>
+          <div class="pq-chips" id="c-AKAM-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=AKAM">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=AKAM">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=AKAM">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-AKAM-what"><dt>どんな会社</dt><dd>コンテンツ配信（CDN）の老舗。配信の売上は縮んでいて、セキュリティとクラウドの計算資源に軸を移している途中。</dd></div>
+          <div class="pq-fact" id="c-AKAM-pqc"><dt>耐量子暗号との関係</dt><dd>鍵交換は標準で無料。更新できない機器を、暗号は替えずに網で区切って囲う製品（Guardicore）を持ち、12/3 の自社の記事でこの使い方を勧めた（NSA の勧告の6番目に当たる）。</dd></div>
+          <div class="pq-fact" id="c-AKAM-weak"><dt>弱いところ</dt><dd>署名は重さを課題に挙げていて、対応はこれから。10〜11月の決算説明では量子に触れていない。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-AKAM-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=AKAM">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=AKAM">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=AKAM">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=AKAM">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=AKAM">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=AKAM">—</dd></div>
+          </dl>
+        </div>
+      </article>
+      <article class="pq-card" id="c-ATEN">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-ATEN-name"><span class="pq-sym">ATEN</span>A10 Networks</h3>
+          <div class="pq-chips" id="c-ATEN-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=ATEN">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=ATEN">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=ATEN">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-ATEN-what"><dt>どんな会社</dt><dd>F5 と同じ中継機（負荷分散）を作る小型の会社。通信会社向けが多い。</dd></div>
+          <div class="pq-fact" id="c-ATEN-pqc"><dt>耐量子暗号との関係</dt><dd>耐量子の鍵交換を出荷済み（ACOS 7.0.3）。会社は「新しい機械は不要」と説明している。</dd></div>
+          <div class="pq-fact" id="c-ATEN-weak"><dt>弱いところ</dt><dd>版上げで済むので、機械の買い替えにはつながらない。対応は鍵交換だけで、署名の予定は確かめられなかった。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-ATEN-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=ATEN">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=ATEN">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=ATEN">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=ATEN">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=ATEN">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=ATEN">—</dd></div>
+          </dl>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="pq-section" id="group-inventory">
+    <h2 class="pq-h2">棚卸しの2社（計画の軸）</h2>
+    <p class="pq-sub">NSA の勧告の1番目は「どこに古い暗号があるかを調べる」です。その道具を持つ会社です。</p>
+    <div class="pq-cards">
+      <article class="pq-card" id="c-QLYS">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-QLYS-name"><span class="pq-sym">QLYS</span>Qualys</h3>
+          <div class="pq-chips" id="c-QLYS-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=QLYS">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=QLYS">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=QLYS">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-QLYS-what"><dt>どんな会社</dt><dd>社内の機器やクラウドの弱点を見つけ、直す順番を付けるサービス（脆弱性管理）。月額制で利益率が高い。</dd></div>
+          <div class="pq-fact" id="c-QLYS-pqc"><dt>耐量子暗号との関係</dt><dd>証明書を調べる製品（CertView）の中に、耐量子への対応状況を洗い出す機能を持つ。方式が替わるたびに調べ直しが要る。</dd></div>
+          <div class="pq-fact" id="c-QLYS-weak"><dt>弱いところ</dt><dd>既存の製品の中の機能で、別売りは見つからない。調べる範囲は TLS。新しい売上というより、解約されにくくなる材料と見る（私の見立て）。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-QLYS-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=QLYS">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=QLYS">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=QLYS">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=QLYS">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=QLYS">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=QLYS">—</dd></div>
+          </dl>
+        </div>
+      </article>
+      <article class="pq-card" id="c-TENB">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-TENB-name"><span class="pq-sym">TENB</span>Tenable</h3>
+          <div class="pq-chips" id="c-TENB-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=TENB">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=TENB">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=TENB">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-TENB-what"><dt>どんな会社</dt><dd>脆弱性の検査ソフト Nessus で知られる。Qualys と同じ分野で、売上は Qualys より大きく、利益率は低い。</dd></div>
+          <div class="pq-fact" id="c-TENB-pqc"><dt>耐量子暗号との関係</dt><dd>検査で、古い暗号を使っている機器を洗い出せる（TLS と SSH）。</dd></div>
+          <div class="pq-fact" id="c-TENB-weak"><dt>弱いところ</dt><dd>別売りは無い。棚卸し専用の道具は PANW と IBM が持ち、Tenable の検査の結果はその材料として取り込まれる側。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-TENB-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=TENB">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=TENB">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=TENB">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=TENB">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=TENB">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=TENB">—</dd></div>
+          </dl>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="pq-section" id="group-chips">
+    <h2 class="pq-h2">半導体の4社</h2>
+    <p class="pq-sub">鍵と署名が大きくなると、カードや車の小さい部品には収まらず、新しい部品が要ります。ただしどの会社でも、耐量子暗号は売上の小さな一部です。4社とも計画の22銘柄の外です。</p>
+    <div class="pq-cards">
+      <article class="pq-card" id="c-RMBS">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-RMBS-name"><span class="pq-sym">RMBS</span>Rambus</h3>
+          <div class="pq-chips" id="c-RMBS-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=RMBS">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=RMBS">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=RMBS">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-RMBS-what"><dt>どんな会社</dt><dd>サーバーのメモリー基板に載る制御チップと、半導体の設計図（IP）のライセンスを売る。業績はデータセンターのメモリー需要で動く。</dd></div>
+          <div class="pq-fact" id="c-RMBS-pqc"><dt>耐量子暗号との関係</dt><dd>耐量子暗号の回路の設計図（ML-KEM、ML-DSA、SLH-DSA と、起動部分の LMS・XMSS の確認）を、チップを作る会社にライセンスする。</dd></div>
+          <div class="pq-fact" id="c-RMBS-weak"><dt>弱いところ</dt><dd>会社の売上の一部。値動きはメモリーの景気で決まる。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-RMBS-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=RMBS">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=RMBS">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=RMBS">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=RMBS">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=RMBS">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=RMBS">—</dd></div>
+          </dl>
+        </div>
+      </article>
+      <article class="pq-card" id="c-NXPI">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-NXPI-name"><span class="pq-sym">NXPI</span>NXP Semiconductors</h3>
+          <div class="pq-chips" id="c-NXPI-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=NXPI">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=NXPI">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=NXPI">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-NXPI-what"><dt>どんな会社</dt><dd>車と産業機械向けの半導体の大手（オランダ）。カード、パスポート、スマホの決済に入る安全チップも作る。</dd></div>
+          <div class="pq-fact" id="c-NXPI-pqc"><dt>耐量子暗号との関係</dt><dd>カードの応答は耐量子の署名だと今の上限（256バイト）に収まらず、新しい部品が要る。ML-KEM・ML-DSA の専用回路を持つ安全チップを出している。</dd></div>
+          <div class="pq-fact" id="c-NXPI-weak"><dt>弱いところ</dt><dd>カードへの脅威を EMVCo は2040年より先と見ていて、入れ替えは急がれていない。値動きは車の景気で決まる。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-NXPI-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=NXPI">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=NXPI">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=NXPI">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=NXPI">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=NXPI">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=NXPI">—</dd></div>
+          </dl>
+        </div>
+      </article>
+      <article class="pq-card" id="c-STM">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-STM-name"><span class="pq-sym">STM</span>STMicroelectronics</h3>
+          <div class="pq-chips" id="c-STM-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=STM">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=STM">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=STM">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-STM-what"><dt>どんな会社</dt><dd>欧州の半導体大手。車、産業機械、家電向けのマイコンとパワー半導体、安全チップを作る。自社工場を多く持ち、設備投資が重い。</dd></div>
+          <div class="pq-fact" id="c-STM-pqc"><dt>耐量子暗号との関係</dt><dd>耐量子に対応した安全チップを11月に出した。TPM やカードの部品の入れ替え先になる。</dd></div>
+          <div class="pq-fact" id="c-STM-weak"><dt>弱いところ</dt><dd>会社全体から見ると小さい。値動きは車と産業機械の景気で決まる。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-STM-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=STM">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=STM">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=STM">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=STM">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=STM">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=STM">—</dd></div>
+          </dl>
+        </div>
+      </article>
+      <article class="pq-card" id="c-MCHP">
+        <header class="pq-card-head">
+          <h3 class="pq-card-title" id="c-MCHP-name"><span class="pq-sym">MCHP</span>Microchip Technology</h3>
+          <div class="pq-chips" id="c-MCHP-price">
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=MCHP">—</span>
+            <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=MCHP">—</span>
+            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=MCHP">—</span></span>
+          </div>
+        </header>
+        <dl class="pq-facts">
+          <div class="pq-fact" id="c-MCHP-what"><dt>どんな会社</dt><dd>マイコンとアナログ半導体の大手。産業機械、車、航空・防衛向け。Microsemi などの買収で大きくなり、そのときの借金が残っている。</dd></div>
+          <div class="pq-fact" id="c-MCHP-pqc"><dt>耐量子暗号との関係</dt><dd>機器の起動を確かめる部品で、ML-KEM・ML-DSA の専用回路と LMS・XMSS の確認に対応した製品を出している。</dd></div>
+          <div class="pq-fact" id="c-MCHP-weak"><dt>弱いところ</dt><dd>会社全体から見ると小さい。値動きは産業機械向け半導体の景気で決まる。</dd></div>
+        </dl>
+        <div class="pq-bs" id="c-MCHP-bs">
+          <div class="pq-bs-head"><span class="pq-bs-label">貸借対照表</span><span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="bs" data-where="symbol=MCHP">—</span></div>
+          <p class="pq-bs-note dash-skeleton" data-draw="fig" data-source="candidates" data-field="bs_note" data-where="symbol=MCHP">—</p>
+          <dl class="pq-nums">
+            <div class="pq-numbox"><dt>現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="cash" data-where="symbol=MCHP">—</dd></div>
+            <div class="pq-numbox"><dt>借金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="debt" data-where="symbol=MCHP">—</dd></div>
+            <div class="pq-numbox"><dt>1年で残る現金</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="fcf" data-where="symbol=MCHP">—</dd></div>
+            <div class="pq-numbox"><dt>自己資本の割合</dt><dd class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="equity_pct" data-where="symbol=MCHP">—</dd></div>
+          </dl>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <details class="pq-notes" id="method">
+    <summary>判定の決まりと、数字の出どころ</summary>
+    <ul>
+      <li>割高か：順位が20以下は割安、30以下は割安寄り、80以上は割高、95以上はかなり割高、その間はふつう。</li>
+      <li>値段に入ったか：5日で25%以上は「大きく入った」。5日で15%以上かつ20日で10%以上は「入った」。5日で10%以上、または線を5%以上超えていれば「少し入った」。それ以外は「入っていない」。</li>
+      <li>計画の買い条件は4つ：順位が80未満、線より上でない、5日の上げが15%未満、質の条件を満たす。</li>
+      <li>株価と決算は Webull の OpenAPI（日足の終値、四半期の損益計算書・貸借対照表・キャッシュフロー計算書）。借金は社債と借入の合計で、リースは入っていないことがあります。</li>
+      <li>X の件数は twitterapi.io の検索で数えたもの。11月は 11/1〜11/29（11/30 の論文より前）で、検索の取りこぼしがあるので大きさの目安です。</li>
+      <li>会社の説明と耐量子暗号との関係は、各社の製品の資料と報道を私がまとめたものです（12/4）。出どころは調べものの記録（追加17・18）にあります。</li>
+      <li>表の列名の横の「もと」を開くと、数字を作ったプログラムを読めます。</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  const f1 = d3.format(',.1f');
+  const missing = (v) => v === null || v === undefined || Number.isNaN(v);
+  const plain = (v) => (missing(v) ? '—' : (v < 0 ? '-' : '') + f1(Math.abs(v)));
+  const signed = (v) => (missing(v) ? '—' : (v > 0 ? '+' : v < 0 ? '-' : '') + f1(Math.abs(v)));
+  const pct = (v) => (missing(v) ? '—' : signed(v) + '%');
+  const share = (v) => (missing(v) ? '—' : plain(v) + '%');
+  const oku = (v) => (missing(v) ? '—' : plain(v) + '億ドル');
+  const dayLabel = (day) => (day ? +day.slice(5, 7) + '/' + +day.slice(8, 10) : '—');
+
+  // The colour of a verdict's dot. The word always stands beside it.
+  const TONES = {
+    value: {'割安': 'ok', '割安寄り': 'ok', '割高': 'warn', 'かなり割高': 'bad'},
+    priced: {'入っていない': 'ok', '入った': 'warn', '大きく入った': 'bad'},
+    bs: {'強い': 'ok', '弱い': 'bad'},
+    quality: {'ok': 'ok', 'no': 'bad'}
+  };
+  const WORDS = {quality: {'ok': '満たす', 'no': '満たさない'}};
+  const wordOf = (field, v) => (missing(v) ? '—' : (WORDS[field] && WORDS[field][v]) || v);
+  function paintChip(el, field, v) {
+    el.textContent = wordOf(field, v);
+    const tone = (TONES[field] || {})[v];
+    ['ok', 'warn', 'bad'].forEach((t) => el.classList.toggle('pq-' + t, tone === t));
+  }
+
+  dash.calc('summary', {
+    inputs: ['candidates'],
+    title: '候補の数え上げ',
+    description: '候補の表を数えたものです。割高は順位が80以上、線より上は終値が20日平均＋1標準偏差を超えた銘柄、急な上げは5日で15%以上。買い条件は、順位80未満・線より上でない・5日の上げ15%未満・質の条件、の4つです。割安と割安寄りは順位30以下。',
+    fn: (rows) => {
+      if (!rows || !rows.length) return [];
+      const names = (list) => list.map((r) => r.symbol).join('、') || 'なし';
+      const passes = rows.filter((r) => r.passes === 'yes');
+      return [{
+        day: rows[0].day,
+        n: rows.length,
+        rich: rows.filter((r) => r.rank >= 80).length,
+        over: rows.filter((r) => r.over_band > 0).length,
+        jumped: rows.filter((r) => r.d5 >= 15).length,
+        strong: rows.filter((r) => r.bs === '強い').length,
+        passes: passes.length,
+        pass_names: names(passes),
+        cheap_names: names(rows.filter((r) => r.rank <= 30)),
+        weak_names: names(rows.filter((r) => r.bs === '弱い'))
+      }];
+    }
+  });
+
+  // Figures printed in the page's own sentences and tiles: each is one field of the one-row summary.
+  const SUMMARY = {day: dayLabel, n: String, rich: String, over: String, jumped: String, strong: String, passes: String, pass_names: String, cheap_names: String, weak_names: String};
+  Object.keys(SUMMARY).forEach((field) => {
+    dash.draw('sum-' + field, (el) => {
+      const d = dash.data('summary');
+      if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+      const row = d.status === 'ok' && d.data && d.data[0];
+      el.textContent = row ? SUMMARY[field](row[field]) : '—';
+    });
+  });
+
+  // One company's row: the element names the company (data-where) and the column (data-field).
+  function rowFor(el) {
+    const d = dash.data('candidates');
+    if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+    const symbol = decodeURIComponent((el.dataset.where || '').split('=')[1] || '');
+    return d.status === 'ok' && d.data ? d.data.find((r) => r.symbol === symbol) : null;
+  }
+  const FIGURES = {over_band: pct, cash: oku, debt: oku, fcf: oku, equity_pct: share, bs_note: (v) => (missing(v) ? '—' : v)};
+  dash.draw('fig', (el) => {
+    const row = rowFor(el);
+    const field = el.dataset.field;
+    el.textContent = row ? (FIGURES[field] || String)(row[field]) : '—';
+  });
+  dash.draw('chip', (el) => {
+    const row = rowFor(el);
+    paintChip(el, el.dataset.field, row ? row[el.dataset.field] : null);
+  });
+
+  // A table body of the candidates: each column gives text, a chip {chip: field}, or the name cell {name: true}.
+  function tableBody(name, columns, order) {
+    dash.draw(name, (tbody) => {
+      const d = dash.data('candidates');
+      tbody.replaceChildren();
+      if (d.status === 'error') {
+        const tr = document.createElement('tr'); const td = document.createElement('td');
+        td.colSpan = columns.length; td.className = 'pq-left'; td.textContent = 'この表のデータを読み込めませんでした。';
+        tr.append(td); tbody.append(tr);
+        return;
+      }
+      if (d.status !== 'ok' || !d.data) return;
+      order(d.data.slice()).forEach((r) => {
+        const tr = document.createElement('tr');
+        tr.dataset.key = r.symbol;
+        columns.forEach((column) => {
+          const td = document.createElement('td');
+          if (column.name) {
+            const sym = document.createElement('span'); sym.className = 'pq-sym'; sym.textContent = r.symbol;
+            const co = document.createElement('span'); co.className = 'pq-co'; co.textContent = r.name;
+            td.append(sym, co);
+          } else if (column.chip) {
+            const chip = document.createElement('span'); chip.className = 'pq-chip';
+            paintChip(chip, column.chip, r[column.chip]);
+            td.className = 'pq-left'; td.append(chip);
+          } else {
+            td.textContent = column(r);
+          }
+          tr.append(td);
+        });
+        tbody.append(tr);
+      });
+    });
+  }
+
+  tableBody('price-body', [
+    {name: true}, (r) => plain(r.rank), {chip: 'value'}, (r) => plain(r.ps) + '（' + plain(r.ps_mid) + '）', (r) => pct(r.over_band), (r) => pct(r.d5), (r) => pct(r.d20),
+    {chip: 'priced'}, (r) => plain(r.x_before) + ' → ' + plain(r.x_after), {chip: 'quality'}, {chip: 'bs'}, (r) => (r.held > 0 ? '$' + d3.format(',.2f')(r.held) : '—')
+  ], (rows) => rows);
+
+  const GRADES = ['強い', 'ふつう', '弱い'];
+  tableBody('balance-body', [
+    {name: true}, {chip: 'bs'}, (r) => plain(r.cash), (r) => plain(r.debt), (r) => signed(r.net), (r) => plain(r.cfo), (r) => plain(r.fcf), (r) => share(r.fcf_pct),
+    (r) => (missing(r.debt_years) ? '—' : plain(r.debt_years) + '年'), (r) => share(r.equity_pct), (r) => share(r.goodwill_pct), (r) => plain(r.buyback), (r) => plain(r.cap)
+  ], (rows) => rows.sort((a, b) => GRADES.indexOf(a.bs) - GRADES.indexOf(b.bs) || b.fcf_pct - a.fcf_pct));
+</script>
