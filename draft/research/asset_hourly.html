@@ -36,6 +36,8 @@
   .aw-chart .aw-dot { stroke: var(--color-bg); stroke-width: 2; }
   .aw-chart .aw-hit { fill: transparent; touch-action: pan-y; cursor: crosshair; }
   .aw-chart .aw-band { stroke: var(--color-bg); stroke-width: 1; stroke-linejoin: round; }
+  .aw-chart .aw-off { fill: var(--color-fg); opacity: 0.06; }
+  .aw-key-off { display: inline-block; flex: none; width: 16px; height: 10px; border-radius: 2px; background: var(--color-fg); opacity: 0.14; }
   .aw-chart .aw-base { stroke: var(--cds-chart-axis); stroke-width: 1; }
   .aw-panels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--cds-gap-md); align-content: start; }
   .aw-panel { display: grid; gap: 2px; align-content: start; min-width: 0; padding: var(--cds-pad-md); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
@@ -95,6 +97,33 @@
     <h2 class="aw-h2">資産の合計（1時間ごと）</h2>
     <p class="aw-sub">米国市場の通常取引の時間だけを並べています（1日に約8点）。夜間と週末は詰めてあり、縦の線が取引日の区切りです。横の線は開始時の金額で、縦の目盛りは0から始まっていません。</p>
     <div class="aw-chart dash-skeleton" data-draw="chart-total" data-source="assets"></div>
+  </section>
+
+  <section class="aw-section" id="extended">
+    <h2 class="aw-h2">時間外も入れた直近5日</h2>
+    <p class="aw-say" id="extended-say">米国 <b class="aw-num dash-skeleton" data-draw="after-us_day" data-source="after_now" data-field="us_day" data-row="0">—</b> の引けは <b class="aw-num dash-skeleton" data-draw="after-close_total" data-source="after_now" data-field="close_total" data-row="0">—</b>。時間外の最後（日本時間 <span class="aw-num dash-skeleton" data-draw="after-as_of" data-source="after_now" data-field="as_of" data-row="0">—</span>）は <b class="aw-num dash-skeleton" data-draw="after-last_total" data-source="after_now" data-field="last_total" data-row="0">—</b> で、引けから <b class="aw-num dash-skeleton" data-draw="after-change" data-source="after_now" data-field="change" data-row="0">—</b>（<span class="aw-num dash-skeleton" data-draw="after-pct" data-source="after_now" data-field="pct" data-row="0">—</span>）です。</p>
+    <p class="aw-sub">薄い帯が時間外で、引けから次の寄り付きまでです。値段が付くのは、引け後（日本時間 6:00〜10:00）と取引前（18:00〜23:30）です。時間外は取引が薄く、数株の約定で値段が飛ぶことがあるので、ほかのグラフと表には入れていません。横の線はいちばん新しい引けの金額です。</p>
+    <div class="aw-legend">
+      <span class="aw-key"><i class="aw-key-line" data-key="0"></i>資産の合計</span>
+      <span class="aw-key"><i class="aw-key-off"></i>時間外</span>
+    </div>
+    <div class="aw-chart dash-skeleton" data-draw="chart-extended" data-source="recent"></div>
+    <div class="aw-table-wrap">
+      <table class="aw-table" data-source="after" data-row-key="symbol">
+        <thead>
+          <tr>
+            <th data-field="symbol">銘柄</th>
+            <th data-field="close">引け</th>
+            <th data-field="last">時間外の最後</th>
+            <th data-field="change_pct">変化</th>
+            <th data-field="value_change">評価額の変化</th>
+            <th data-field="volume">出来高（株）</th>
+          </tr>
+        </thead>
+        <tbody data-draw="after-body"></tbody>
+      </table>
+    </div>
+    <p class="aw-sub">保有銘柄は評価額の動きが大きい順で、下の3つは参考の指数のETFです。出来高は、引けの1時間後から時間外の終わりまでに売買された株数です（最初の1時間には引けの取引が混ざるので除いています）。</p>
   </section>
 
   <section class="aw-section" id="chart-holdings">
@@ -208,7 +237,7 @@
       <li>持っている株数は、Webull の約定の記録から、その時刻までに買った分を足したものです。</li>
       <li>値段は、通常取引の1時間足です。寄り付きの値段と、各足の終わりの値段を使っています。</li>
       <li>現金は、今の残高に、その時刻より後に使った金額を足し戻したものです。</li>
-      <li>夜間と時間外は値段を付けていないので、点がありません。</li>
+      <li>夜間は値段を付けていないので、点がありません。時間外（取引前と引け後）の値段は「時間外も入れた直近5日」の図と表だけに使っています。</li>
       <li>時刻は日本時間です。米国の取引は、日本時間の 23:30 から翌朝 6:00 までです。</li>
       <li>円の金額は、積み立ての計画と同じ1ドル155円で換算しています。</li>
       <li>銘柄ごとの評価額は、その時刻の株数に同じ1時間足の値段を掛けたものです。買った金額は、約定した値段と株数を掛けて足したものです。</li>
@@ -223,6 +252,7 @@
   const fmtUsd = (v) => '$' + usd2(v);
   const fmtSigned = (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + '$' + usd2(Math.abs(v));
   const fmtPct = (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + d3.format('.1f')(Math.abs(v)) + '%';
+  const fmtPct2 = (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + d3.format('.2f')(Math.abs(v)) + '%';
   const fmtShare = (v) => d3.format('.1f')(v) + '%';
   const fmtShares = d3.format(',.5f');
   const fmtAxis = (v) => (v < 0 ? '-' : '') + '$' + d3.format(',.0f')(Math.abs(v));
@@ -258,6 +288,38 @@
         gain_pct: last.cost ? tenth(last.gain / last.cost * 100) : 0,
         cash: last.cash,
         cash_share: Math.round(last.cash / last.total * 100)
+      }];
+    }
+  });
+
+  dash.calc('recent', {
+    inputs: ['extended'],
+    title: '時間外も入れた直近5日',
+    description: '時間外も入れた1時間ごとの表から、いちばん新しい5取引日の行を取ったものです。',
+    fn: (rows) => {
+      const days = Array.from(new Set((rows || []).map((r) => r.us_day))).slice(-5);
+      return (rows || []).filter((r) => days.includes(r.us_day));
+    }
+  });
+
+  dash.calc('after_now', {
+    inputs: ['extended'],
+    title: '引けのあとの時間外の動き',
+    description: '時間外も入れた表で、引け後の点があるいちばん新しい取引日について、通常取引の最後の点（引け）と時間外の最後の点の資産の合計を比べたものです。',
+    fn: (rows) => {
+      const late = (rows || []).filter((r) => r.session === 'after');
+      if (!late.length) return [];
+      const last = late[late.length - 1];
+      const regular = rows.filter((r) => r.us_day === last.us_day && r.session === 'regular');
+      if (!regular.length) return [];
+      const close = regular[regular.length - 1];
+      return [{
+        us_day: last.us_day,
+        close_total: close.total,
+        as_of: last.tokyo,
+        last_total: last.total,
+        change: Math.round((last.total - close.total) * 100) / 100,
+        pct: Math.round((last.total / close.total - 1) * 10000) / 100
       }];
     }
   });
@@ -362,6 +424,8 @@
   figures('lead-', 'leaders', {best: (v) => v, best_gain: fmtSigned, best_pct: fmtPct, worst: (v) => v, worst_gain: fmtSigned, worst_pct: fmtPct},
     ['best_gain', 'best_pct', 'worst_gain', 'worst_pct']);
 
+  figures('after-', 'after_now', {us_day: dayLabel, close_total: fmtUsd, as_of: (v) => v, last_total: fmtUsd, change: fmtSigned, pct: fmtPct2}, ['change', 'pct']);
+
   // A figure of the comparison in a sentence: the element names its row (data-where) and its column (data-field).
   dash.draw('bench-fig', (el) => {
     const d = dash.data('bench_now');
@@ -442,7 +506,7 @@
 
   // One line chart of the hourly rows of the account.
   function drawLines(el, opts) {
-    const rows = rowsFor(el, 'assets');
+    const rows = rowsFor(el, opts.source || 'assets');
     if (!rows) return;
     const width = el.clientWidth;
     if (!width) return;
@@ -468,6 +532,17 @@
     y.range([height - bottom, top]);
     const x = d3.scaleLinear().domain([0, Math.max(1, rows.length - 1)]).range([left, width - right]);
 
+    if (opts.shade) {
+      // Each stretch of hours outside the regular session, from the close to the next open, as one band.
+      const runs = [];
+      rows.forEach((r, i) => {
+        if (!i || !r.off) return;
+        const run = runs[runs.length - 1];
+        if (run && run.to === i - 1) run.to = i; else runs.push({from: i - 1, to: i});
+      });
+      svg.append('g').selectAll('rect').data(runs).join('rect').attr('class', 'aw-off')
+        .attr('x', (g) => x(g.from)).attr('width', (g) => x(g.to) - x(g.from)).attr('y', top).attr('height', height - bottom - top);
+    }
     valueAxis(svg, ticks, y, left, width - right);
     dayAxis(svg, rows, x, height - bottom, measure);
 
@@ -496,7 +571,8 @@
       const r = rows[i];
       cross.attr('x1', x(i)).attr('x2', x(i)).attr('visibility', 'visible');
       marks.forEach((m, k) => m.attr('cx', x(i)).attr('cy', y(r[series[k].key])).attr('visibility', 'visible'));
-      fillTip(tip, r.tokyo + '（日本時間）', series.map((s) => ({color: s.color, value: fmtUsd(r[s.key]), name: s.name}))
+      const hours = opts.shade && r.session === 'pre' ? '　取引前' : opts.shade && r.session === 'after' ? '　引け後' : '';
+      fillTip(tip, r.tokyo + '（日本時間）' + hours, series.map((s) => ({color: s.color, value: fmtUsd(r[s.key]), name: s.name}))
         .concat(opts.extra(r, rows).map(([value, name]) => ({value, name}))));
       besideCross(tip, x(i), left, width - right, top);
     };
@@ -510,6 +586,21 @@
     ref: (rows) => ({value: rows[0].total, label: '開始時'}),
     extra: (r, rows) => [[fmtSigned(r.total - rows[0].total), '開始から']],
     label: (rows, last) => '資産の合計の1時間ごとの折れ線。開始時は ' + fmtUsd(rows[0].total) + '、いちばん新しい点は ' + fmtUsd(last.total) + '。'
+  }));
+
+  dash.draw('chart-extended', (el) => drawLines(el, {
+    source: 'recent',
+    shade: true,
+    series: [{key: 'total', name: '資産の合計'}],
+    ref: (rows) => {
+      const regular = rows.filter((r) => r.session === 'regular');
+      return {value: (regular[regular.length - 1] || rows[rows.length - 1]).total, label: '引け'};
+    },
+    extra: (r, rows) => {
+      const before = rows.filter((q) => q.session === 'regular' && q.time <= r.time);
+      return r.session === 'after' && before.length ? [[fmtSigned(r.total - before[before.length - 1].total), '引けから']] : [];
+    },
+    label: (rows, last) => '時間外も入れた資産の合計の1時間ごとの折れ線、直近5取引日。いちばん新しい点は ' + fmtUsd(last.total) + '。'
   }));
 
   dash.draw('chart-holdings', (el) => drawLines(el, {
@@ -773,6 +864,11 @@
     (r) => [r.label], (r) => [fmtSigned(r.gain), r.gain], (r) => [fmtPct(r.gain_pct), r.gain_pct], (r) => [fmtUsd(r.value)], (r) => [fmtUsd(r.cost)],
     (r) => (r.ahead === null ? ['—'] : [fmtSigned(r.ahead), r.ahead])
   ], (rows) => rows);
+
+  tableBody('after-body', 'after', 'symbol', [
+    (r) => [r.kind === 'index' ? r.symbol + '（参考）' : r.symbol], (r) => [fmtUsd(r.close)], (r) => [fmtUsd(r.last)], (r) => [fmtPct2(r.change_pct), r.change_pct],
+    (r) => (r.value_change === null || r.value_change === undefined ? ['—'] : [fmtSigned(r.value_change), r.value_change]), (r) => [d3.format(',')(r.volume)]
+  ], (rows) => rows.sort((a, b) => (a.kind === 'index') - (b.kind === 'index') || Math.abs(b.value_change || 0) - Math.abs(a.value_change || 0)));
 
   tableBody('symbols-body', 'symbols', 'symbol', [
     (r) => [r.symbol], (r) => [fmtUsd(r.value)], (r) => [fmtSigned(r.gain), r.gain], (r) => [fmtPct(r.gain_pct), r.gain_pct], (r) => [fmtUsd(r.cost)],
