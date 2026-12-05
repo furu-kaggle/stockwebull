@@ -11,7 +11,10 @@ The estimate takes the Fermi numbers of research/diversification.md (追加28) a
   value      low: ten years of that sales at an after-tax margin, discounted; high: the same sales valued like the sales they already have
 and sets it beside the market value the 22 names added between the two closes.
 
-Writes cache/pqc_etf_value.json ({facts, names, estimate}) and prints the tables.
+It also asks what price-to-sales the group's own sales and profit can carry (CARRY below), next to its PER, PBR and
+price to free cash flow.
+
+Writes cache/pqc_etf_value.json ({facts, names, estimate, level}) and prints the tables.
 Usage: python draft/pqc_etf_value.py [2026-12-01] [2026-12-04]
 """
 import json
@@ -46,6 +49,28 @@ ASSUME = dict(
     discount=0.10,                 # a year
 )
 
+# What price-to-sales can the group's own sales and profit carry? Each case: growth of sales fades in a straight line from the
+# growth of today to `end_growth` over `years`, after `hold` years at today's rate; the after-tax margin climbs from today's
+# operating margin to `end_margin`; profits are discounted at `discount`, and after `years` they grow at `end_growth` for ever.
+CARRY = dict(years=10, end_growth=0.04, cases=[
+    dict(name="base, 10%", hold=0, end_margin=0.25, discount=0.10),
+    dict(name="base, 8%", hold=0, end_margin=0.25, discount=0.08),
+    dict(name="strong, 10%", hold=5, end_margin=0.30, discount=0.10),
+    dict(name="strong, 8%", hold=5, end_margin=0.30, discount=0.08),
+])
+
+
+def carried_ps(growth, margin, years, end_growth, hold, end_margin, discount, flat=None):
+    """Value today, per dollar of today's sales, of the profits that follow. `flat` keeps one growth rate for all the years."""
+    sales, value = 1.0, 0.0
+    for y in range(1, years + 1):
+        fade = max(0, y - hold) / max(1, years - hold)
+        g = flat if flat is not None else growth + (end_growth - growth) * fade
+        sales *= 1 + g
+        m = margin + (end_margin - margin) * y / years
+        value += sales * m / (1 + discount) ** y
+    return value + sales * end_margin * (1 + end_growth) / (discount - end_growth) / (1 + discount) ** years
+
 
 def number(frame, column):
     return pd.to_numeric(frame[column], errors="coerce") if column in frame else pd.Series(np.nan, index=frame.index)
@@ -72,12 +97,17 @@ def one_name(data, symbol, close):
     rank = trailing_rank(ps) * 100
     r4, o4 = rev.rolling(4).sum(), op.rolling(4).sum()
     bal = pd.DataFrame(data.fundamentals.get_financials_balance_sheet(symbol, type="QUARTERLY", count=2).json())
-    out_shares = float(bal.assign(end=pd.to_datetime(bal.end_date)).sort_values("end").iloc[-1]["common_shares_out"])
+    last = bal.assign(end=pd.to_datetime(bal.end_date)).sort_values("end").iloc[-1]
+    out_shares = float(last["common_shares_out"])
+    flow = pd.DataFrame(data.fundamentals.get_financials_cashflow(symbol, type="QUARTERLY", count=5).json())
+    flow = flow.assign(end=pd.to_datetime(flow.end_date)).sort_values("end").iloc[-4:]
     at = lambda series, day: float(series[:day].iloc[-1]) if len(series[:day]) else np.nan
     return dict(symbol=symbol, close_before=at(close, BEFORE), close_after=at(close, AFTER),
                 cap_before=at(close, BEFORE) * out_shares / BN, cap_after=at(close, AFTER) * out_shares / BN,
                 sales=r4.iloc[-1] / BN, growth=(r4.iloc[-1] / r4.iloc[-5] - 1) * 100 if len(r4.dropna()) >= 5 else np.nan,
                 margin=o4.iloc[-1] / r4.iloc[-1] * 100, profit=o4.iloc[-1] / BN,
+                net=number(inc, "net_income").rolling(4).sum().iloc[-1] / BN, equity=float(pd.to_numeric(last["total_equity"], errors="coerce")) / BN,
+                fcf=(number(flow, "cfo").sum() + number(flow, "capex").sum()) / BN,
                 ps=at(ps, AFTER), ps_mid=float(ps[:AFTER].iloc[-500:].median()), rank_before=at(rank, BEFORE), rank_after=at(rank, AFTER),
                 last_pub=str(inc.pub.max().date()))
 
@@ -145,10 +175,31 @@ def main():
     print(f"as a part of the migration's sales (kept): {estimate['implied_kept_share_lo']:.0f}% to {estimate['implied_kept_share_hi']:.0f}%")
     print(f"whole 2031 market valued like their sales: {estimate['whole_market_2031']:.0f}; sales the migration must hand out at the base share: {estimate['needed_sales']:.0f} a year")
 
+    net, equity, fcf = ok.net.sum(), ok.equity.sum(), ok.fcf.sum()
+    level = dict(net=net, equity=equity, fcf=fcf, per=cap1 / net, pbr=cap1 / equity, pfcf=cap1 / fcf, fcf_margin=fcf / sales * 100,
+                 net_margin=net / sales * 100, pbr_median=float((ok.cap_after / ok.equity)[ok.equity > 0].median()),
+                 equity_negative=[s for s in ok.index if ok.equity[s] <= 0], net_negative=[s for s in ok.index if ok.net[s] <= 0])
+    g0, m0 = facts["growth_weighted"] / 100, facts["margin"] / 100
+    carry = []
+    for c in CARRY["cases"]:
+        kw = dict(years=CARRY["years"], end_growth=CARRY["end_growth"], hold=c["hold"], end_margin=c["end_margin"], discount=c["discount"])
+        ps = carried_ps(g0, m0, **kw)
+        lo, hi = 0.0, 1.0                                             # the one growth rate, kept for all the years, that today's price needs
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if carried_ps(g0, m0, flat=mid, **kw) < facts["ps_after"] else (lo, mid)
+        carry.append(dict(c, ps=ps, part_of_price=ps / facts["ps_after"] * 100, needed_growth=lo * 100))
+    level.update(carry=carry, carry_assume=dict(years=CARRY["years"], end_growth=CARRY["end_growth"], growth=g0, margin=m0),
+                 years_to_10=float(np.log(facts["ps_after"] / 10) / np.log(1 + g0)))
+    print(f"\nPER {level['per']:.0f}, PBR {level['pbr']:.1f} (median {level['pbr_median']:.1f}; equity <= 0: {level['equity_negative']}), "
+          f"price / free cash flow {level['pfcf']:.0f}; net margin {level['net_margin']:.1f}%, free cash flow {level['fcf_margin']:.1f}% of sales")
+    print(pd.DataFrame(carry).round(2).to_string(index=False))
+    print(f"years of flat prices for PSR {facts['ps_after']:.1f} to reach 10 at today's growth: {level['years_to_10']:.1f}")
+
     clean = lambda v: None if isinstance(v, float) and not np.isfinite(v) else v
     names = [{k: clean(v) for k, v in r.items()} for r in t.reset_index().to_dict("records")]
     with open(os.path.join(HERE, "cache", "pqc_etf_value.json"), "w") as f:
-        json.dump(dict(facts=facts, names=names, estimate=estimate), f, ensure_ascii=False, indent=1, default=float)
+        json.dump(dict(facts=facts, names=names, estimate=estimate, level=level), f, ensure_ascii=False, indent=1, default=float)
 
 
 if __name__ == "__main__":

@@ -116,6 +116,10 @@ summary { cursor: pointer; font-size: 13px; color: var(--accent) }
 @media (max-width: 640px) { .gap { grid-template-columns: minmax(0, 1fr) 6.5em } .gap .what { grid-column: 1 / -1 } }
 .gaps.wide .gap { grid-template-columns: minmax(0, 15em) minmax(0, 1fr) 9em }
 @media (max-width: 640px) { .gaps.wide .gap { grid-template-columns: minmax(0, 1fr) 9em } }
+.sum { margin: 0; padding: 0; list-style: none; counter-reset: sum; display: grid; gap: 10px }
+.sum li { counter-increment: sum; display: grid; grid-template-columns: 1.7em minmax(0, 1fr); gap: 2px 8px }
+.sum li::before { content: counter(sum); font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums }
+.sum li span { grid-column: 2; color: var(--muted); font-size: 13.5px }
 .meter.fact span { background: var(--fg); opacity: .62 }
 .meter.range span { margin-left: calc(var(--lo) * 1%); width: max(3px, calc((var(--hi) - var(--lo)) * 1%)) }
 .verdict { font-size: 16px; font-weight: 700; margin: 16px 0 6px; max-width: 40em }
@@ -159,6 +163,20 @@ dd { margin: 0 }
       <li><b>残り（白地）は大きいです。</b>公開サイトの耐量子の証明書はまだゼロで、証明書の半分超を移した企業は7%です。</li>
       <li><b>サイバー株は、移行の売上では説明できない大きさで上がりました。</b>22銘柄の時価総額は3日で1,680億ドル増えました。移行から出てくる価値の概算は、その15〜30%です。</li>
     </ul>
+  </section>
+
+  <section class="box">
+    <h2>総論：市場として見ると</h2>
+    <ol class="sum">
+      <li><b>移行はまだ1割ほどで、残りは大きいです。</b><span>総額は2,000億〜3,000億ドル前後、約10年分（概算）。</span></li>
+      <li><b>ただし、だれかの売上になるのはその3〜4割です。</b><span>クラウド大手は自前で移行するので、3社あわせても外に払う分は4年で1億〜8億ドル（概算）。</span></li>
+      <li><b>サイバー22銘柄が取れるのは、移行の売上の25%前後です。</b><span>いまの売上（610億ドル）を2.5〜5%押し上げる大きさ（概算）。</span></li>
+      <li><b>長期では売上も利益も伸びますが、株価はその先まで織り込んでいます。</b><span>PSR は19.5倍。売上と利益の伸びから説明できるのは7〜12倍（概算）。3日間の上げ幅のうち、移行で説明できるのは15〜30%。</span></li>
+      <li><b>現在地：ここから上が実需で説明されるには、もう一段の材料が要ります。</b><span>材料の候補は、会社が耐量子の需要を数字で示す、政府の予算が付く、期限が前に動く、の3つ。いまはどれもまだ出ていません。</span></li>
+      <li><b>材料が出なければ、売上が株価に追いつくのを待つ形です。</b><span>株価が動かず売上が年20%で伸びると、PSR が10倍になるまで約3.6年。</span></li>
+      <li><b>割高と、すぐ下がるは別の話です。</b><span>過去に同じ形で急騰した15回は、60日後に22銘柄の平均が真ん中で +9.7% でした（14回が上）。</span></li>
+    </ol>
+    <p class="note">12月5日に持ち主とまとめた見方です。事実と概算の内訳は、下の「白地はどれくらいか」「クラウド大手の移行は大きな市場になるか」「サイバー株は割安か、割高か」にあります。積み立ての決まりは変えていません。</p>
   </section>
 
   <section>
@@ -311,6 +329,9 @@ dd { margin: 0 }
         <tr><td>売上（直近4四半期）</td><td colspan="2">610億ドル<small>前の年より +20%。営業利益は62億ドル（売上の10%）で、22銘柄のうち8つは営業赤字</small></td></tr>
         <tr><td>PSR（時価総額 ÷ 売上）</td><td>16.8倍</td><td>19.5倍</td></tr>
         <tr><td>割高の順位（真ん中の銘柄）</td><td>88</td><td>94<small>80以上が14銘柄、95以上が10銘柄</small></td></tr>
+        <tr><td>PER</td><td colspan="2">229倍<small>12月4日。純利益は52億ドル（売上の8.5%）で、7銘柄は赤字</small></td></tr>
+        <tr><td>PBR</td><td colspan="2">16.2倍<small>12月4日。真ん中の銘柄は8.6倍。2銘柄は純資産がマイナス</small></td></tr>
+        <tr><td>時価総額 ÷ フリーキャッシュフロー</td><td colspan="2">71倍<small>12月4日。フリーキャッシュフローは168億ドル（売上の27.5%）</small></td></tr>
         <tr><td>サイバーETF の値動き</td><td colspan="2">BUG +14.9%、HACK +12.2%、CIBR +10.0%</td></tr>
       </tbody>
     </table></div>
@@ -349,6 +370,23 @@ dd { margin: 0 }
         <li><b>25%という取り分は多めの置き方です。</b>22銘柄の売上にはセキュリティ以外（配信、個人向けなど）も入っています。市場調査が挙げる主な会社は、22銘柄の外に多くあります。</li>
         <li><b>上げ幅には、移行以外の理由も入っているはずです。</b>セキュリティ全体の需要が増えるという見方がその1つで、この概算には入れていません。</li>
         <li><b>水準そのものも高いです（こちらは事実）。</b>22銘柄のうち14銘柄は、PSR が自分の2年の中で高い側の2割に入っています。</li>
+      </ul>
+      <h3 style="margin-top: 24px">売上と利益の伸びから説明できる PSR</h3>
+      <p>移行だけでなく、22銘柄の商売全体で見た概算です。売上の伸びは年20%から10年かけて年4%へ下がり、利益率（税引き後）はいまの10%から「最後の利益率」まで上がると置きました。</p>
+      <div class="scroll"><table>
+        <thead><tr><th>置き方</th><th>伸び</th><th>最後の利益率・割引率</th><th>説明できる PSR</th></tr></thead>
+        <tbody>
+          <tr><td>基本</td><td data-l="伸び">すぐに下がり始める</td><td data-l="利益率・割引率">25%・年10%</td><td data-l="説明できる PSR">7.1倍（いまの株価の36%）</td></tr>
+          <tr><td>基本、割引率を低く</td><td data-l="伸び">すぐに下がり始める</td><td data-l="利益率・割引率">25%・年8%</td><td data-l="説明できる PSR">11.2倍（57%）</td></tr>
+          <tr><td>強気</td><td data-l="伸び">年20%が5年続いてから下がる</td><td data-l="利益率・割引率">30%・年10%</td><td data-l="説明できる PSR">11.6倍（59%）</td></tr>
+          <tr><td>強気、割引率を低く</td><td data-l="伸び">年20%が5年続いてから下がる</td><td data-l="利益率・割引率">30%・年8%</td><td data-l="説明できる PSR">18.7倍（96%）</td></tr>
+        </tbody>
+      </table></div>
+      <ul style="margin-top: 12px">
+        <li><b>いまの PSR 19.5倍に届くのは、いちばん強気の置き方だけです。</b>ほかは7〜12倍です。</li>
+        <li><b>逆から見ると、いまの株価は「売上が10年間ずっと年16〜25%で伸びる」ことを前提にしています。</b>いまの伸びは年20%です。</li>
+        <li><b>移行の分を足しても、ほとんど変わりません。</b>売上が2.5〜5%増えると、説明できる PSR は0.2〜0.3倍上がるだけです（基本の置き方）。</li>
+        <li><b>PBR はこの業種では物差しになりにくいです。</b>自社株買いや赤字で純資産が小さく、2銘柄はマイナスです。PSR か、フリーキャッシュフローの倍率のほうが比べやすいです。</li>
       </ul>
     </div>
   </section>
