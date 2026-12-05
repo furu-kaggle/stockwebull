@@ -114,6 +114,21 @@ summary { cursor: pointer; font-size: 13px; color: var(--accent) }
 .gap .num { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; text-align: right }
 .gap .num small { display: block; font-weight: 400; color: var(--muted); font-size: 12px }
 @media (max-width: 640px) { .gap { grid-template-columns: minmax(0, 1fr) 6.5em } .gap .what { grid-column: 1 / -1 } }
+.edge { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 14px; margin: 26px 0 10px; max-width: none }
+.edge::before, .edge::after { content: ""; flex: 1; border-top: 1px solid var(--muted) }
+.fermi { border: 1.5px dashed var(--muted); border-radius: 10px; padding: 4px 20px 16px; background: var(--surface) }
+.fermi .edge { margin-top: 14px }
+.fermi td:first-child { min-width: 6.5em }
+.fermi td:last-child { font-weight: 700 }
+@media (max-width: 640px) {
+  .fermi { padding: 2px 14px 14px }
+  .fermi table, .fermi tbody, .fermi tr, .fermi td { display: block }
+  .fermi thead { display: none }
+  .fermi tr { padding: 10px 0; border-bottom: 1px solid var(--line) }
+  .fermi td { border: 0; padding: 2px 0 }
+  .fermi td:first-child { font-weight: 700; font-size: 15px; margin-bottom: 2px }
+  .fermi td[data-l]::before { content: attr(data-l) "："; color: var(--muted); font-weight: 400; font-size: 12.5px }
+}
 dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; font-size: 14px }
 dt { font-weight: 700 }
 dd { margin: 0 }
@@ -215,12 +230,32 @@ dd { margin: 0 }
       <div class="gap"><div class="what"><b>人からの接続の暗号化（Cloudflare）</b><small>Cloudflare を通る接続のうち耐量子のもの</small></div><div class="meter" style="--v:73" role="img" aria-label="移行済み 73%"><span></span></div><div class="num">白地 27%<small>Cloudflare、12月</small></div></div>
     </div>
     <p class="note">企業の数字は、米国・英国・オーストラリアの担当者1,001人への調査です。同じ調査で、87%が「計画・試験・導入のどれかをしている」と答えています。移行にかかる期間は「3〜5年」が最多（39%）でした。</p>
-    <h3 style="margin-top: 22px">金額で見ると</h3>
+    <h3 style="margin-top: 22px">金額の事実</h3>
     <ul style="margin-top: 8px">
-      <li><b>いまの市場は年6億ドルです</b>（2026年、MarketsandMarkets）。2031年に38億ドルという予測です。調査会社によって2026年の値は6億〜15億ドルと幅があります。</li>
-      <li><b>残りの仕事の総額は、だれも公表していません。</b>米国の連邦政府（軍と情報機関を除く）だけで、2025〜2035年に71億ドルという政府の見積もりがあります。2026年の世界の市場の約12倍です。</li>
-      <li><b>白地が大きくても、だれの売上になるかは別です。</b>Cloudflare は耐量子の暗号化を無料で提供し、Let's Encrypt の証明書も無料です。市場調査では、最大の区分は耐量子のハードウェアです。</li>
+      <li><b>いまの市場は年6億ドルです</b>（2026年、MarketsandMarkets）。2031年に38億ドル、年率44.5%という予測です。調査会社によって2026年の値は6億〜15億ドルと幅があります。</li>
+      <li><b>残りの仕事の総額は、だれも公表していません。</b>公表されているのは一部だけで、米国の連邦政府（軍と情報機関を除く）が2025〜2035年に71億ドルです。</li>
+      <li><b>比べる相手になる数字：</b>米国の連邦政府（民生）の IT 予算は年に約750億ドル、国防は661億ドルです。世界の IT 支出は2026年に6.37兆ドル、うちセキュリティは2,440億ドルです（Gartner）。</li>
+      <li><b>無料で配られる部分があります。</b>Cloudflare は耐量子の暗号化を無料で提供し、Let's Encrypt の証明書も無料です。市場調査では、最大の区分は耐量子のハードウェアです。</li>
     </ul>
+    <p class="edge">ここまで事実</p>
+    <div class="fermi">
+      <p class="edge">ここからフェルミ推定</p>
+      <p>ここから下は、上の事実に仮定を掛けた概算です。桁をつかむためのもので、公表された数字ではありません。</p>
+      <div class="scroll"><table>
+        <thead><tr><th>問い</th><th>使った事実</th><th>置いた仮定</th><th>概算</th></tr></thead>
+        <tbody>
+          <tr><td>移行にいくらかかるか</td><td data-l="使った事実">米国の連邦政府（民生）：移行に71億ドル、IT 予算は年に約750億ドル</td><td data-l="置いた仮定">なし（割り算だけ）</td><td data-l="概算">1年分の IT 予算の約1割</td></tr>
+          <tr><td>世界の総額（上から）</td><td data-l="使った事実">世界の IT 支出は年6.37兆ドル</td><td data-l="置いた仮定">世界の IT 支出のすべてに、政府の3分の1から同じ割合（3〜9.5%）がかかる</td><td data-l="概算">2,000億〜6,000億ドル</td></tr>
+          <tr><td>世界の総額（下から）</td><td data-l="使った事実">連邦政府（民生）の71億ドル</td><td data-l="置いた仮定">大企業2,000社が1社1,000万〜5,000万ドル。中堅5万社が1社100万〜300万ドル。国防も民生と同じ割合。世界の政府は米国の4倍</td><td data-l="概算">1,200億〜3,000億ドル</td></tr>
+          <tr><td>総額のまとめ</td><td data-l="使った事実">—</td><td data-l="置いた仮定">2つの重なるあたりを取る。期間は約10年</td><td data-l="概算">2,000億〜3,000億ドル前後（1ドル150円台で約30〜45兆円）。年に200億〜300億ドル</td></tr>
+          <tr><td>済んだのはどれくらいか（お金から）</td><td data-l="使った事実">市場は2026年に6億ドル、年率44.5%</td><td data-l="置いた仮定">過去3年も同じ伸びなら累計13億ドル。社内の作業はその3〜5倍</td><td data-l="概算">50億〜80億ドル。総額の2〜4%</td></tr>
+          <tr><td>済んだのはどれくらいか（作業から）</td><td data-l="使った事実">サイトの暗号化は54%、証明書の半分超を移した企業は7%</td><td data-l="置いた仮定">費用の2割が暗号化、8割が署名・証明書と社内の作業</td><td data-l="概算">約16%</td></tr>
+          <tr><td>白地</td><td data-l="使った事実">—</td><td data-l="置いた仮定">上の2つの間</td><td data-l="概算">84〜98%が残っている。ざっくり9割</td></tr>
+          <tr><td>売上になる分</td><td data-l="使った事実">セキュリティ支出は年2,440億ドル。市場の予測は2031年に38億ドル</td><td data-l="置いた仮定">総額の3〜4割が製品と外注に回る</td><td data-l="概算">年に60億〜120億ドル。セキュリティ支出の2.5〜5%</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">いちばん不確かなのは「民間にかかる割合」です。ソフトの更新で自然に済む分が多ければ総額は下に、機器の入れ替えが多ければ上にぶれます。世界の IT 支出には個人向けの機器や通信の料金も入っているので、「上から」の値は多めに出ます。調査会社の予測（2031年に38億ドル）は、この概算の「売上になる分」の下限より小さい値です。</p>
+    </div>
   </section>
 
   <section>
@@ -279,6 +314,9 @@ dd { margin: 0 }
       <li><a href="https://www.marketsandmarkets.com/PressReleases/post-quantum-cryptography.asp">Post-Quantum Cryptography Market worth $3.80 billion by 2031</a>（MarketsandMarkets、2026/10/27）</li>
       <li><a href="https://thequantuminsider.com/2026/05/15/why-timing-affects-the-cost-of-post-quantum-migration/">The Financial Impact of Delaying PQC Migration</a>（The Quantum Insider、2026/5/15）</li>
       <li><a href="https://research.glassnode.com/measuring-bitcoins-quantum-exposed-supply/">Measuring Bitcoin's Quantum-Exposed Supply</a>（Glassnode、2026/5/20）</li>
+      <li><a href="https://www.gartner.com/en/newsroom/press-releases/2026-07-27-gartner-forecasts-worldwide-it-spending-to-grow-14-point-2-percent-in-2026-totaling-6-point-37-trillion">Gartner Forecasts Worldwide IT Spending to Grow 14.2% in 2026, Totaling $6.37 Trillion</a>（Gartner、2026/7/27）</li>
+      <li><a href="https://www.gartner.com/en/documents/7408930">Forecast: Information Security, Worldwide（2026年は2,440億ドル）</a>（Gartner）</li>
+      <li><a href="https://federalnewsnetwork.com/budget/2026/04/white-house-asks-for-record-75-7b-for-civilian-agency-it">White House asks for record $75.7B for civilian agency IT</a>（Federal News Network、2026年4月）</li>
       <li><a href="https://www.pymnts.com/cybersecurity/2026/quantum-risk-puts-banks-payment-partners-under-scrutiny/">Quantum Risk Puts Banks' Payment Partners Under Scrutiny</a>（PYMNTS、2026/12/3）</li>
     </ul>
   </section>
