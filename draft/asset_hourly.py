@@ -29,7 +29,8 @@ Writes five files for the chart page, each as {rows, meta} with this script in t
                                trading after the close, the last price after it, and the shares traded from an hour after
                                the close on (the first hour's bar also carries the closing auction)
                                (the page's "after" source)
-The page is https://claude.ai/artifact/BNdYkjLu2CiP6TvLbd9Meb (its HTML is kept in research/asset_hourly.html).
+The page is the first part of https://claude.ai/artifact/N7AzeRVz7cSfTksXYU7mks (its HTML is kept in research/asset_hourly.html;
+hub_build.py puts it there).
 To bring it up to date: run this, upload the JSON files to that page as new files, point the sources at the
 new uploads (with the time of the update), and delete the uploads they replace.
 Usage: python draft/asset_hourly.py

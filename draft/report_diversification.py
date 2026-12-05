@@ -168,7 +168,7 @@ def main():
     add(f"""<header><div class="date">2026年11月29日（日）・最終報告（研究期間：11月28日〜29日）</div>
 <h1>セキュリティ株の分散先</h1>
 <p class="lead">今週の成績の振り返りと、「機関投資家はもう織り込んでいそう」という見方を受けた、セキュリティ以外の置き場の研究です。</p>
-<p class="note">あわせて読むもの：<a href="https://claude.ai/artifact/FitsCSEghFFKpsBqfPpzCS">積み立て戦略の全体像</a>（いま動いている決まりの地図）、<a href="https://claude.ai/artifact/XHfxQyGVdrD3Rw46Co4TEd">4つの枠の5年見立て</a>（外食・飲料・電力・金と、代わりの候補）。</p></header>""")
+<p class="note">あわせて読むもの：<a href="overview.html">積み立て戦略の全体像</a>（いま動いている決まりの地図）、<a href="slots.html">4つの枠の5年見立て</a>（外食・飲料・電力・金と、代わりの候補）。</p></header>""")
 
     add("""<section class="box"><h2>先に結論</h2><ol>
 <li><b>今週は +7.33%。</b>ただしセキュリティ株そのものが強かった週で、買い方の工夫による上乗せは小さい（軸の2銘柄を同じ日に半分ずつ買っただけで +6.82%）。</li>

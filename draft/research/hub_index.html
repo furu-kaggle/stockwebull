@@ -102,12 +102,12 @@ h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(28px, 
 <script>
 (function () {
   const PAGES = [
-    { id: "assets", file: "assets.html", title: "資産の推移", was: "BNdYkjLu2CiP6TvLbd9Meb" },
-    { id: "weights", file: "weights.html", title: "重みの全体像", was: "92mFpgS4rocqEeLBCfmUB2" },
-    { id: "overview", file: "overview.html", title: "戦略の全体像", was: "FitsCSEghFFKpsBqfPpzCS" },
-    { id: "candidates", file: "candidates.html", title: "耐量子暗号の候補銘柄", was: "Lr47AatoKiasi7kQNnUUen" },
-    { id: "diversification", file: "diversification.html", title: "セキュリティ株の分散先", was: "7VGhtWAzye7ZKJP1aJfNth" },
-    { id: "slots", file: "slots.html", title: "4つの枠の5年見立て", was: "XHfxQyGVdrD3Rw46Co4TEd" },
+    { id: "assets", file: "assets.html", title: "資産の推移" },
+    { id: "weights", file: "weights.html", title: "重みの全体像" },
+    { id: "overview", file: "overview.html", title: "戦略の全体像" },
+    { id: "candidates", file: "candidates.html", title: "耐量子暗号の候補銘柄" },
+    { id: "diversification", file: "diversification.html", title: "セキュリティ株の分散先" },
+    { id: "slots", file: "slots.html", title: "4つの枠の5年見立て" },
   ];
   const $ = (id) => document.getElementById(id);
   const frames = {};
@@ -122,10 +122,10 @@ h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(28px, 
   };
   const wire = (f) => {
     paint(f);
-    try {                                         // a link to one of the old separate pages opens the part here instead
+    try {                                         // a link from one part to another opens it here, so the bar keeps up
       f.contentDocument.addEventListener("click", (e) => {
         const a = e.target.closest && e.target.closest("a[href]");
-        const to = a && PAGES.find((p) => a.href.includes(p.was));
+        const to = a && PAGES.find((p) => a.getAttribute("href") === p.file);
         if (to) { e.preventDefault(); location.hash = to.id; }
       });
     } catch (e) {}
