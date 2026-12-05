@@ -266,6 +266,42 @@ dd { margin: 0 }
   </section>
 
   <section>
+    <h2>クラウド大手の移行は大きな市場になるか</h2>
+    <p class="sub">AWS・Azure・Google Cloud が全部移行するなら大きな市場に見えます。仕事は大きいのですが、だれかの売上になる分は小さい、というのがここでの答えです。</p>
+    <ul>
+      <li><b>クラウドの市場は年5,580億ドルです</b>（直近12か月、Synergy Research）。世界の IT 支出の約9%に当たります。シェアは AWS 26%、Microsoft 19%、Google 16%です。</li>
+      <li><b>3社の設備投資は、2026年に合計で約5,700億ドルの計画です</b>（Amazon 約2,000億、Microsoft 約1,900億、Alphabet 1,800億〜1,900億。報道）。AI 向けのデータセンターが中心と報じられています。</li>
+      <li><b>基盤の移行は、クラウドの会社が自分でやります。</b>Google Cloud は「量子に安全な基盤への移行は当社が管理する」と書いています。顧客に残るのは、自分のアプリと、接続する側のソフトの更新と、自分の鍵の管理です（2026年8月の工程表）。</li>
+      <li><b>暗号の部品は自前です。</b>Google は BoringSSL と Tink、AWS は AWS-LC、Microsoft は SymCrypt を使います。起動を守る部品も、公開の設計（Caliptra、OpenTitan）です。</li>
+      <li><b>顧客向けの料金は変わっていません。</b>AWS の鍵管理（KMS）は鍵の種類にかかわらず1つ月1ドルで、耐量子の鍵だけ高いという記載はありません。</li>
+      <li><b>外から買う部分もあります。</b>鍵を守る専用の機械（HSM）です。Marvell は、大手クラウド10社のうち6社が同社の HSM を使っていると説明しています。</li>
+    </ul>
+    <p class="note">Google でも完了は2029年の予定で、署名と鍵管理は2028年末までかかります。どの会社も移行の費用は公表していません。AWS の移行計画の本文は取得できず、検索の要約で確かめました。</p>
+    <p class="edge">ここまで事実</p>
+    <div class="fermi">
+      <p class="edge">ここからフェルミ推定</p>
+      <div class="scroll"><table>
+        <thead><tr><th>問い</th><th>使った事実</th><th>置いた仮定</th><th>概算</th></tr></thead>
+        <tbody>
+          <tr><td>1社の手間</td><td data-l="使った事実">—</td><td data-l="置いた仮定">サービスは200。1つに5〜20人年。中央の暗号チームは300人で4年</td><td data-l="概算">2,200〜5,200人年</td></tr>
+          <tr><td>1社の費用</td><td data-l="使った事実">—</td><td data-l="置いた仮定">1人年は40万〜50万ドル</td><td data-l="概算">4年で9億〜26億ドル</td></tr>
+          <tr><td>3社の合計</td><td data-l="使った事実">—</td><td data-l="置いた仮定">3社とも同じ</td><td data-l="概算">4年で30億〜80億ドル。年に7億〜20億ドル</td></tr>
+          <tr><td>設備投資と比べると</td><td data-l="使った事実">3社の設備投資は年に約5,700億ドル</td><td data-l="置いた仮定">なし（割り算だけ）</td><td data-l="概算">0.1〜0.3%</td></tr>
+          <tr><td>外に払う分</td><td data-l="使った事実">HSM は外から買う部分がある</td><td data-l="置いた仮定">費用の5〜10%が部品と機械</td><td data-l="概算">4年で1億〜8億ドル</td></tr>
+          <tr><td>サイバー22銘柄に入る分</td><td data-l="使った事実">暗号の部品は自前</td><td data-l="置いた仮定">—</td><td data-l="概算">ほぼゼロ</td></tr>
+        </tbody>
+      </table></div>
+      <p class="verdict">仕事は大きいですが、売上としては小さいです。費用のほとんどは、自社の技術者の人件費です。</p>
+      <ul>
+        <li><b>機械の買い替えにならないからです。</b>耐量子の暗号は、いまのサーバーの上でソフトの更新として動きます。新しい部品が要るのは起動を守る所と HSM で、サーバーの入れ替えの時期に合わせて替わります。</li>
+        <li><b>クラウドに載っている分は、外の会社の市場をむしろ減らします。</b>基盤の側はクラウドの会社が済ませ、いまのところ追加料金も見当たらないためです。</li>
+        <li><b>得をするのはクラウド自身と部品の会社です（私の見立て）。</b>古いシステムを自分で直すより、クラウドへ移す理由が1つ増えます。部品は、積み立ての耐量子の部品の枠（RMBS・STM・LSCC）の側です。</li>
+        <li><b>白地の概算（総額2,000億〜3,000億ドル）に占める割合は1〜4%です。</b>サイバー株の見積もりは変わりません。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
     <h2>サイバー株は割安か、割高か</h2>
     <p class="sub">「移行の売上のうち、サイバー株がどれだけ取れるか」から見ます。対象は積み立ての22銘柄です。サイバーETF の CIBR は上位10銘柄のうち8つ、HACK は7つが、この22銘柄に入っています。</p>
     <div class="scroll"><table class="facts">
@@ -378,6 +414,12 @@ dd { margin: 0 }
       <li><a href="https://www.gartner.com/en/newsroom/press-releases/2026-07-27-gartner-forecasts-worldwide-it-spending-to-grow-14-point-2-percent-in-2026-totaling-6-point-37-trillion">Gartner Forecasts Worldwide IT Spending to Grow 14.2% in 2026, Totaling $6.37 Trillion</a>（Gartner、2026/7/27）</li>
       <li><a href="https://www.gartner.com/en/documents/7408930">Forecast: Information Security, Worldwide（2026年は2,440億ドル）</a>（Gartner）</li>
       <li><a href="https://federalnewsnetwork.com/budget/2026/04/white-house-asks-for-record-75-7b-for-civilian-agency-it">White House asks for record $75.7B for civilian agency IT</a>（Federal News Network、2026年4月）</li>
+      <li><a href="https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap">PQC in plaintext: Google Cloud's post-quantum cryptography roadmap</a>（Google Cloud、2026/8/11）</li>
+      <li><a href="https://aws.amazon.com/blogs/security/aws-post-quantum-cryptography-migration-plan">AWS post-quantum cryptography migration plan</a>（AWS。本文は取得できず、検索の要約）</li>
+      <li><a href="https://aws.amazon.com/kms/pricing/">AWS Key Management Service Pricing</a>（AWS）</li>
+      <li><a href="https://www.srgresearch.com/articles/cloud-market-growth-rate-rises-again-in-q3-biggest-ever-sequential-increase">Cloud Market Growth Rate Rises Again in Q3</a>（Synergy Research、2026年10月）</li>
+      <li><a href="https://finance.yahoo.com/markets/article/magnificent-7-earnings-rush-reveals-ai-spending-surge-with-hyperscaler-capex-set-to-reach-725-billion-in-2026-224901707.html">Hyperscaler capex set to reach $725 billion in 2026</a>（Yahoo Finance）</li>
+      <li><a href="https://www.marvell.com/products/hardware-security-modules.html">Hardware Security Modules</a>（Marvell）</li>
       <li><a href="https://www.ftportfolios.com/retail/etf/etfsummary.aspx?Ticker=CIBR">First Trust NASDAQ Cybersecurity ETF (CIBR)</a>（First Trust、純資産と上位銘柄は12/4、倍率は11/30）</li>
       <li><a href="https://amplifyetfs.com/hack/">Amplify Cybersecurity ETF (HACK)</a>（Amplify、12/4）</li>
       <li><a href="https://www.pymnts.com/cybersecurity/2026/quantum-risk-puts-banks-payment-partners-under-scrutiny/">Quantum Risk Puts Banks' Payment Partners Under Scrutiny</a>（PYMNTS、2026/12/3）</li>
