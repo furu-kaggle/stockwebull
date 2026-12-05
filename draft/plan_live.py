@@ -33,14 +33,19 @@ EXTRA = []                            # AXON was here from 2026-11-19 to 11-27; 
 PREFER = ["GEN", "FTNT"]              # where to go first when the core is rich (results improving, multiple still low)
 # The owner's shape: half of the plan's cash for security and five other slots of 10% each (2026-11-28).
 # On 2026-11-30, before the first order in this shape, the owner gave the gold slot to quantum stocks and left the
-# power slot undecided; until it is decided its 10% stays with security (60%). When the fifth slot is named, add
-# it to SLOTS and set SECURITY_SHARE back to 0.5: settle_pots carves it out of what is left in the security pot.
+# power slot undecided; until it was decided its 10% stayed with security (60%).
+# On 2026-12-05 the owner named the fifth slot: chip makers that sell post-quantum parts (RMBS, STM, LSCC, in equal
+# turns; research/diversification.md, 追加20). Its pot was set by hand in plan_state.json to what the NOC, MCD and
+# PEP pots had left ($27.59, the same $2.76 a day), taken out of the security pot; the owner chose that over the
+# full tenth ($41.38) because these names move 4-6% a day and report no post-quantum sales yet.
 # The cash is divided once into pots (state["pots"]); every day each pot spends its own cash / days left.
-SECURITY_SHARE = 0.6
-SLOTS = {"NOC": "defense", "MCD": "restaurants", "PEP": "drinks", "quantum": "quantum"}   # research/diversification.md, 追加8 and 追加13
+SECURITY_SHARE = 0.5
+SLOTS = {"NOC": "defense", "MCD": "restaurants", "PEP": "drinks", "quantum": "quantum", "pqc": "post-quantum parts"}   # research/diversification.md, 追加8, 追加13 and 追加20
 # A slot too small to split (about $2.8 a day against a $1 minimum order) buys one of its names a day, in turn.
 # Four different ways of building the machine; sales growing at each. The quantum fund (QTUM) cannot be bought here.
-ROTATE = {"quantum": ["IONQ", "QNT", "RGTI", "INFQ"]}
+# The three chip makers move together (0.7) and apart from QLYS (0.05); unequal turns changed nothing in two years
+# of past plans (pqc_weights.py), so the turns are equal.
+ROTATE = {"quantum": ["IONQ", "QNT", "RGTI", "INFQ"], "pqc": ["RMBS", "STM", "LSCC"]}
 # Slots the owner has put on hold: nothing is bought and the cash stays in the pot until the entry is removed.
 HOLD = {"quantum": "2026-12-02: the owner wants to wait a little longer (the four names rose 20-30% in five days, and small orders flooded the smallest quantum stocks)"}
 CAP_OTHER = 1 / 3                     # the largest share of the whole day that one security name outside the core may take

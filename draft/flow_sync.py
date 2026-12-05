@@ -20,7 +20,8 @@ from universe import UNIVERSE
 def main():
     symbols = sys.argv[1:] or ([u[0] for u in UNIVERSE if u[1] == "security" and u[2] in ("pure", "mixed")] + ["CIBR"]
                                + [u[0] for u in UNIVERSE if u[1] == "quantum" and u[2] in ("pure", "etf")]     # added 2026-11-25
-                               + ["AXON", "UI"])                                                            # bought or on the list outside the sector
+                               + ["AXON", "UI"]                                                             # bought or on the list outside the sector
+                               + ["RMBS", "STM", "LSCC"])                                                   # the post-quantum parts slot (2026-12-05)
     data, rows = DataClient(make_client()), []
     for sym in symbols:
         try:
@@ -49,7 +50,7 @@ def main():
     print((summary[["large_in", "large_out", "large_net", "all_net"]] / 1e6).join(summary["large_net_%"]).sort_values("large_net_%", ascending=False).to_string())
     print()
     from flow_small import brief            # the owner asked (2026-12-02) to keep an eye on small orders too
-    brief(["QLYS", "TENB", "GEN", "FTNT", "FFIV", "IONQ", "QNT", "RGTI", "INFQ"])
+    brief(["QLYS", "TENB", "GEN", "FTNT", "FFIV", "IONQ", "QNT", "RGTI", "INFQ", "RMBS", "STM", "LSCC"])
 
 
 if __name__ == "__main__":

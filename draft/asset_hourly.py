@@ -146,7 +146,7 @@ def group_of(symbol):
         return "core"
     if symbol in ROTATE["quantum"]:
         return "quantum"
-    return "slots" if symbol in SLOTS else "security"
+    return "slots" if symbol in [t for s in SLOTS for t in ROTATE.get(s, [s])] else "security"
 
 
 def build():
