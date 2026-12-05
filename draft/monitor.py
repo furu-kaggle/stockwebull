@@ -29,7 +29,7 @@ def main():
         except Exception:
             pass
     t = pd.DataFrame({"now": now, "day%": (now / prev - 1) * 100, "5d%": (now / live.iloc[-6] - 1) * 100})
-    t["above+1s"] = now.values > (live.rolling(20).mean() + live.rolling(20).std()).iloc[-1].reindex(SEC).values
+    t["above+1s"] = now.values > (live.rolling(20).mean() + live.rolling(20).std(ddof=0)).iloc[-1].reindex(SEC).values
     t["ps_rank"] = [trailing_rank(live[s].dropna() / as_of(per_share[s]["sps"], live[s].dropna().index)).iloc[-1] * 100 if s in per_share else np.nan for s in SEC]
     t = t.sort_values("day%", ascending=False)
     print(f"prices as of {today}  (prev close {hist.index[-1].date()})")

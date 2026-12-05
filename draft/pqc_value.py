@@ -124,11 +124,10 @@ def main():
         if c is None:
             rows.append(dict(symbol=s, note="no prices"))
             continue
-        band = c.rolling(20).mean() + c.rolling(20).std()
-        logp = np.log(c)
+        band = c.rolling(20).mean() + c.rolling(20).std(ddof=0)      # the +1 sigma line of the 20-day Bollinger Bands, as the plan uses it
         row = dict(symbol=s, last=str(c.index[-1].date()), close=c.iloc[-1], d5=(c.iloc[-1] / c.iloc[-6] - 1) * 100, d20=(c.iloc[-1] / c.iloc[-21] - 1) * 100,
                    off_high=(c.iloc[-1] / c.iloc[-300:].max() - 1) * 100, over_band=(c.iloc[-1] / band.iloc[-1] - 1) * 100,
-                   z50=((logp - logp.rolling(50).mean()) / logp.rolling(50).std()).iloc[-1])
+                   z50=((c - c.rolling(50).mean()) / c.rolling(50).std(ddof=0)).iloc[-1])           # sigmas above the middle of the 50-day bands
         try:
             row.update(statements(data, s, c))
             row["value"], row["priced"] = value_word(row["rank"]), priced_word(row["d5"], row["d20"], row["over_band"])

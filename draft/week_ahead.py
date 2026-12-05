@@ -127,7 +127,7 @@ def main():
     for pos in positions:
         shares[pos["symbol"]] = float(pos.get("quantity", pos.get("qty", 0)) or 0)
     close = bars["close"][symbols]
-    band = close.rolling(20).mean() + close.rolling(20).std()
+    band = close.rolling(20).mean() + close.rolling(20).std(ddof=0)      # the +1 sigma line of the 20-day Bollinger Bands
     gap = pd.DataFrame({"over band %": (close.iloc[-1] / band.iloc[-1] - 1) * 100, "5d move %": (close.iloc[-1] / close.iloc[-6] - 1) * 100}).sort_values("over band %")
     out = dict(as_of=str(bars["close"].dropna(how="all").index[-1].date()), cash=round(cash, 2), rate=state["yen_per_dollar"],
                gap={n: {k: round(float(v), 1) for k, v in row.items()} for n, row in gap.iterrows()},

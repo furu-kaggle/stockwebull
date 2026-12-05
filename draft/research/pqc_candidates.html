@@ -62,7 +62,7 @@
   <header class="pq-head" id="head">
     <h1 class="pq-title" id="title">耐量子暗号の候補銘柄</h1>
     <p class="pq-lede" id="takeaway">耐量子暗号で名前が挙がる <b class="pq-num dash-skeleton" data-draw="sum-n" data-source="summary" data-field="n" data-row="0">—</b> 銘柄のうち、計画の買い条件を4つとも満たすのは <b class="pq-num dash-skeleton" data-draw="sum-passes" data-source="summary" data-field="passes" data-row="0">—</b> 銘柄（<b class="pq-num dash-skeleton" data-draw="sum-pass_names" data-source="summary" data-field="pass_names" data-row="0">—</b>）です。割安・割安寄りに入るのは <b class="pq-num dash-skeleton" data-draw="sum-cheap_names" data-source="summary" data-field="cheap_names" data-row="0">—</b>、貸借対照表が弱いのは <b class="pq-num dash-skeleton" data-draw="sum-weak_names" data-source="summary" data-field="weak_names" data-row="0">—</b> です。</p>
-    <p class="pq-say" id="reading"><b>12/4 の終値での読み。</b>製品が直接かかる3社（PANW、LSCC、FFIV）は、どれも上がりすぎの線を1割以上超えたままで、材料はすでに値段に入っています。半導体の4社は今日そろって下げ、4社とも線の内側にあります。買い条件を満たすのは半導体だけですが、耐量子暗号は売上の小さな一部で、計画の22銘柄の外です。貸借対照表は多くの会社が強く、差が付くのは値段のほうです。弱い3社のうち TENB は計画の軸で保有中で、自社株買いが大きく、自己資本がマイナスです。</p>
+    <p class="pq-say" id="reading"><b>12/4 の終値での読み。</b>製品が直接かかる3社（PANW、LSCC、FFIV）は、どれもボリンジャーバンド（20日）の +1σ を1割以上超えたままで、材料はすでに値段に入っています。半導体の4社は今日そろって下げ、4社とも +1σ の内側にあります。買い条件を満たすのは半導体だけですが、耐量子暗号は売上の小さな一部で、計画の22銘柄の外です。貸借対照表は多くの会社が強く、差が付くのは値段のほうです。弱い3社のうち TENB は計画の軸で保有中で、自社株買いが大きく、自己資本がマイナスです。</p>
     <p class="pq-sub" id="asof">株価は <span class="pq-num dash-skeleton" data-draw="sum-day" data-source="summary" data-field="day" data-row="0">—</span> の終値、決算は各社のいちばん新しい四半期です。金額は億ドル。判定は下に書いた決まりで機械的に付けたもので、私の読みは「私の見立て」と書いた所だけです。</p>
   </header>
 
@@ -73,7 +73,7 @@
       <span class="pq-tile-note">銘柄。自分の過去2年と比べて</span>
     </div>
     <div class="pq-tile" id="tile-over">
-      <span class="pq-tile-label">上がりすぎの線より上</span>
+      <span class="pq-tile-label">ボリンジャー（20日）+1σ より上</span>
       <span class="pq-tile-value dash-skeleton" data-draw="sum-over" data-source="summary" data-field="over" data-row="0">—</span>
       <span class="pq-tile-note">銘柄。計画はここでは買わない</span>
     </div>
@@ -91,7 +91,7 @@
 
   <section class="pq-section" id="price">
     <h2 class="pq-h2">割安か割高か、すでに値段に入ったか</h2>
-    <p class="pq-sub">割高の順位は、株価が1株あたり売上の何倍かを、その会社自身の過去2年と比べた位置です。0 がいちばん安く、100 がいちばん高い。線は20日平均に値動きの幅1つ分を足した値段で、計画はこれより上では買いません。質は、売上の伸びが年8%以上で営業黒字かどうか。X は会社名と量子の言葉が入った英語の投稿の1日あたりの件数で、11月（11/29 まで）と 12/2 以降を比べています。安い順に並べています。</p>
+    <p class="pq-sub">割高の順位は、株価が1株あたり売上の何倍かを、その会社自身の過去2年と比べた位置です。0 がいちばん安く、100 がいちばん高い。+1σ はボリンジャーバンド（20日）の上の線で、計画は終値がこれを上回ると買いません。質は、売上の伸びが年8%以上で営業黒字かどうか。X は会社名と量子の言葉が入った英語の投稿の1日あたりの件数で、11月（11/29 まで）と 12/2 以降を比べています。安い順に並べています。</p>
     <div class="pq-table-wrap">
       <table class="pq-table" data-source="candidates" data-row-key="symbol">
         <thead>
@@ -100,7 +100,7 @@
             <th data-field="rank">割高の順位</th>
             <th data-field="value" class="pq-left">判定</th>
             <th data-field="ps">売上の何倍<br>（2年の真ん中）</th>
-            <th data-field="over_band">線から</th>
+            <th data-field="over_band">+1σ から</th>
             <th data-field="d5">5日</th>
             <th data-field="d20">20日</th>
             <th data-field="priced" class="pq-left">値段に</th>
@@ -161,7 +161,7 @@
           <div class="pq-chips" id="c-PANW-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=PANW">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=PANW">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=PANW">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=PANW">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -186,7 +186,7 @@
           <div class="pq-chips" id="c-LSCC-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=LSCC">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=LSCC">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=LSCC">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=LSCC">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -211,7 +211,7 @@
           <div class="pq-chips" id="c-FFIV-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=FFIV">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=FFIV">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=FFIV">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=FFIV">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -243,7 +243,7 @@
           <div class="pq-chips" id="c-NET-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=NET">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=NET">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=NET">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=NET">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -268,7 +268,7 @@
           <div class="pq-chips" id="c-FTNT-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=FTNT">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=FTNT">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=FTNT">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=FTNT">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -293,7 +293,7 @@
           <div class="pq-chips" id="c-CHKP-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=CHKP">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=CHKP">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=CHKP">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=CHKP">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -318,7 +318,7 @@
           <div class="pq-chips" id="c-AKAM-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=AKAM">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=AKAM">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=AKAM">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=AKAM">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -343,7 +343,7 @@
           <div class="pq-chips" id="c-ATEN-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=ATEN">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=ATEN">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=ATEN">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=ATEN">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -375,7 +375,7 @@
           <div class="pq-chips" id="c-QLYS-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=QLYS">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=QLYS">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=QLYS">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=QLYS">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -400,7 +400,7 @@
           <div class="pq-chips" id="c-TENB-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=TENB">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=TENB">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=TENB">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=TENB">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -432,7 +432,7 @@
           <div class="pq-chips" id="c-RMBS-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=RMBS">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=RMBS">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=RMBS">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=RMBS">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -457,7 +457,7 @@
           <div class="pq-chips" id="c-NXPI-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=NXPI">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=NXPI">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=NXPI">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=NXPI">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -482,7 +482,7 @@
           <div class="pq-chips" id="c-STM-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=STM">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=STM">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=STM">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=STM">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -507,7 +507,7 @@
           <div class="pq-chips" id="c-MCHP-price">
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="value" data-where="symbol=MCHP">—</span>
             <span class="pq-chip dash-skeleton" data-draw="chip" data-source="candidates" data-field="priced" data-where="symbol=MCHP">—</span>
-            <span class="pq-small">線から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=MCHP">—</span></span>
+            <span class="pq-small">+1σ から <span class="pq-num dash-skeleton" data-draw="fig" data-source="candidates" data-field="over_band" data-where="symbol=MCHP">—</span></span>
           </div>
         </header>
         <dl class="pq-facts">
@@ -533,8 +533,8 @@
     <summary>判定の決まりと、数字の出どころ</summary>
     <ul>
       <li>割高か：順位が20以下は割安、30以下は割安寄り、80以上は割高、95以上はかなり割高、その間はふつう。</li>
-      <li>値段に入ったか：5日で25%以上は「大きく入った」。5日で15%以上かつ20日で10%以上は「入った」。5日で10%以上、または線を5%以上超えていれば「少し入った」。それ以外は「入っていない」。</li>
-      <li>計画の買い条件は4つ：順位が80未満、線より上でない、5日の上げが15%未満、質の条件を満たす。</li>
+      <li>値段に入ったか：5日で25%以上は「大きく入った」。5日で15%以上かつ20日で10%以上は「入った」。5日で10%以上、または +1σ を5%以上超えていれば「少し入った」。それ以外は「入っていない」。</li>
+      <li>計画の買い条件は4つ：順位が80未満、終値がボリンジャーバンド（20日）の +1σ を上回っていない、5日の上げが15%未満、質の条件を満たす。</li>
       <li>株価と決算は Webull の OpenAPI（日足の終値、四半期の損益計算書・貸借対照表・キャッシュフロー計算書）。借金は社債と借入の合計で、リースは入っていないことがあります。</li>
       <li>X の件数は twitterapi.io の検索で数えたもの。11月は 11/1〜11/29（11/30 の論文より前）で、検索の取りこぼしがあるので大きさの目安です。</li>
       <li>会社の説明と耐量子暗号との関係は、各社の製品の資料と報道を私がまとめたものです（12/4）。出どころは調べものの記録（追加17・18）にあります。</li>
@@ -571,7 +571,7 @@
   dash.calc('summary', {
     inputs: ['candidates'],
     title: '候補の数え上げ',
-    description: '候補の表を数えたものです。割高は順位が80以上、線より上は終値が20日平均＋1標準偏差を超えた銘柄、急な上げは5日で15%以上。買い条件は、順位80未満・線より上でない・5日の上げ15%未満・質の条件、の4つです。割安と割安寄りは順位30以下。',
+    description: '候補の表を数えたものです。割高は順位が80以上、+1σ より上は終値がボリンジャーバンド（20日）の +1σ を上回った銘柄、急な上げは5日で15%以上。買い条件は、順位80未満・+1σ より上でない・5日の上げ15%未満・質の条件、の4つです。割安と割安寄りは順位30以下。',
     fn: (rows) => {
       if (!rows || !rows.length) return [];
       const names = (list) => list.map((r) => r.symbol).join('、') || 'なし';

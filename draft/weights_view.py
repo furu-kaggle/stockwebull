@@ -52,7 +52,7 @@ def states(pot, days_left, plain_daily):
             ("cheap", "軸が割安", "軸の2つが自分の2年で下から2割以内。量を2倍にする（上限あり）", 15.0, False),
             ("normal", "ふつう", "軸に8割、ほかの1銘柄に2割", 50.0, False),
             ("rich", "軸が割高", "軸が上から2割以内。軸は半分に減らし、ほかの3銘柄に分ける", 85.0, False),
-            ("none", "買えるものが無い", "全部が線より上か急騰のあと。軸の1つを半分の量で買う", 100.0, True)):
+            ("none", "買えるものが無い", "全部がボリンジャーバンド（20日）の +1σ より上か、急騰のあと。軸の1つを半分の量で買う", 100.0, True)):
         day, panels = made_up(core_rank, blocked)
         orders = decide(day, pot, pd.Series(0.0, index=pl.CORE + STAND_INS), days_left, plain_daily, panels, pl.CORE, STAND_INS, cfg)
         out.append(dict(key=key, label=label, note=note, total=round(sum(orders.values()), 2),

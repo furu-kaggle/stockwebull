@@ -21,8 +21,8 @@ Plan: spend a fixed budget over `days` trading days, buying every day (60 at fir
                  cfg["unblocked"]: names that skip that check (a Treasury-bill fund is always above its band)
                  cfg["set_aside"]: with no parking name, the part of an outside name that fails the check is not
                  spent that day; the caller keeps it out of the plan's later days (see `info`)
-  selling        only an unexplained spike: P/S rank >= 95 and 50-day z >= 2 with no earnings release in the
-                 last five sessions. The holding above its target weight is sold; a name sold today is not
+  selling        only an unexplained spike: P/S rank >= 95 and the close above the +2 sigma line of its 50-day
+                 Bollinger Bands, with no earnings release in the last five sessions. The holding above its target weight is sold; a name sold today is not
                  bought today; the cash goes back into the remaining days
 Guardrails (small-order share, stock-talk posts on X) raise alerts for a person to read; they do not trade.
 
@@ -44,14 +44,25 @@ CFG = dict(cheap=20, rich=80, very_rich=95, core_share=0.8, core_share_rich=0.5,
            min_order=1.0, max_orders=10)
 
 
-def build_panels(symbols, with_quality=True, bars=None):
+def build_panels(symbols, with_quality=True, bars=None, standard=True):
+    """The daily tables `decide` reads. Both price checks are Bollinger Bands as charts draw them (a simple moving
+    average of the close, and the standard deviation of the same closes divided by N):
+      above_band  the close is above the +1 sigma line of the 20-day bands: no buying
+      z50         how many sigmas the close is above the middle line of the 50-day bands; the sell rule's
+                  "close above the +2 sigma line of the 50-day bands" is z50 >= cfg["heat"] = 2
+    The owner chose this wording and the chart definition on 2026-12-05. standard=False gives the earlier
+    arithmetic (log prices for z50, deviations divided by N-1), kept for comparison (bollinger_check.py)."""
     bars = bars or load_bars(symbols)
     close, open_ = bars["close"][symbols], bars["open"][symbols]
     per_share = load_per_share(symbols)
     rank = pd.DataFrame({s: trailing_rank(close[s].dropna() / as_of(per_share[s]["sps"], close[s].dropna().index)) * 100 for s in symbols}).reindex(close.index)
-    logp = np.log(close)
-    z50 = (logp - logp.rolling(50).mean()) / logp.rolling(50).std()
-    band = close.rolling(20).mean() + close.rolling(20).std()
+    if standard:
+        z50 = (close - close.rolling(50).mean()) / close.rolling(50).std(ddof=0)
+        band = close.rolling(20).mean() + close.rolling(20).std(ddof=0)
+    else:
+        logp = np.log(close)
+        z50 = (logp - logp.rolling(50).mean()) / logp.rolling(50).std()
+        band = close.rolling(20).mean() + close.rolling(20).std()
     jump = close / close.shift(5) - 1
     income = load_income(symbols)
     recent_earnings = pd.DataFrame(False, index=close.index, columns=symbols)

@@ -213,7 +213,7 @@ def main():
     last = now_px.reindex(symbols + slot_names).fillna(pd.concat([panels["prev_close"].loc[today], slot_close.shift(1).loc[today]]))
     print(f"{today.date()}  day {len(state['done_days']) + 1} of {state['days']}   cash ${cash:,.2f} (yen at {rate:.0f}/$)   plain daily ${plain_daily:.2f}"
           f"   prices as of {bars['close'].dropna(how='all').index[-1].date()}")
-    view = pd.DataFrame({"P/S rank": panels["rank"].loc[today], "50d z": panels["z50"].loc[today], "above band": panels["above_band"].loc[today],
+    view = pd.DataFrame({"P/S rank": panels["rank"].loc[today], "BB50 sigma": panels["z50"].loc[today], "above BB20+1s": panels["above_band"].loc[today],
                          "5d move%": panels["jump"].loc[today] * 100, "quality ok": panels["quality"].loc[today]})
     pd.set_option("display.width", 200, "display.float_format", "{:.1f}".format)
     print(view.loc[CORE + [s for s in orders if s not in CORE and s not in pot_of]].to_string())
