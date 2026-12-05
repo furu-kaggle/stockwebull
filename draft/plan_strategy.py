@@ -18,6 +18,8 @@ Plan: spend a fixed budget over `days` trading days, buying every day (60 at fir
                  core's average P/S rank is at or above that level, e.g. {80: 0.5, 95: 0.7}
                  cfg["outside_mix"]: weights among the outside names (equal if not given); cfg["park"]: the outside
                  name that takes the part of any other outside name that fails the band / jump check
+                 cfg["fallback_tie"]: on a day when nothing can be bought, core names within this many rank points
+                 of the lowest count as level and the one held least is bought (otherwise the first in the list)
                  cfg["unblocked"]: names that skip that check (a Treasury-bill fund is always above its band)
                  cfg["set_aside"]: with no parking name, the part of an outside name that fails the check is not
                  spent that day; the caller keeps it out of the plan's later days (see `info`)
@@ -150,7 +152,11 @@ def decide(day, cash, shares, days_left, plain_daily, panels, core, others, cfg=
         to_outside(1 - sum(weights.values()))
     total_w = sum(weights.values()) + aside
     if total_w <= 0:                                           # nothing attractive: buy the least stretched core name at half pace
-        fallback = min(core, key=lambda s: rank.get(s, 50) if not np.isnan(rank.get(s, np.nan)) else 50)
+        level = {s: rank.get(s, 50) if not np.isnan(rank.get(s, np.nan)) else 50 for s in core}
+        # With cfg["fallback_tie"], core names within that many rank points of the lowest count as level, and the one
+        # held least (in dollars) is bought; without it the first name in the list wins a tie, day after day.
+        even = [s for s in core if level[s] - min(level.values()) <= cfg.get("fallback_tie", -1)]
+        fallback = min(even, key=lambda s: np.nan_to_num(value.get(s, 0.0))) if even else min(core, key=level.get)
         weights, total_w, pace = {fallback: 1.0}, 1.0, 0.5
     else:
         cheap_core = np.mean([f for f in core_f.values()]) >= 1.25

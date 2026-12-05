@@ -57,6 +57,11 @@ DAILY_CAP_YEN = 9000                  # twice the plain daily amount; raised fro
 # So on a day that comes out below this, the slots that buy that day buy more, each from its own pot (see cover()).
 # A day the rules make larger than this is left as it is.
 DAILY_FLOOR_YEN = 4300
+# The owner, 2026-12-05: on a day when no security name can be bought, the one core name bought at half pace is the
+# least stretched one, and core names within this many P/S-rank points of each other count as level: the one held
+# least is bought. Before, a tie went to the first name in CORE every day (QLYS), which piled the plan into it.
+FALLBACK_TIE = 5.0
+LIVE = dict(CFG, prefer=PREFER, cap_other=CAP_OTHER / SECURITY_SHARE, fallback_tie=FALLBACK_TIE)     # the settings every look-ahead script shares
 
 
 def fresh_bars(data, symbols, count=600):
@@ -182,8 +187,7 @@ def main():
     held = sum(float(pos.get("market_value") or 0) for pos in positions)       # everything the plan has bought, slots and earlier names included
     plain_daily = min((cash + held) / state["days"], DAILY_CAP_YEN / 2 / rate)
     pots = settle_pots(state.get("pots"), slots, cash)
-    orders = decide(today, pots["security"], shares, days_left, plain_daily * SECURITY_SHARE, panels, CORE, others,
-                    dict(CFG, prefer=PREFER, cap_other=CAP_OTHER / SECURITY_SHARE))
+    orders = decide(today, pots["security"], shares, days_left, plain_daily * SECURITY_SHARE, panels, CORE, others, LIVE)
     pot_of = {}                                                # which pot pays for each slot order
     for s in slots:                                            # a name that jumped waits; its pot catches up on later days
         if s in HOLD:

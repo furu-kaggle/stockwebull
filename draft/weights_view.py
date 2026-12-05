@@ -45,16 +45,17 @@ def made_up(core_rank, blocked):
     return day, dict(rank=rank, z50=row(0.0), above_band=row(blocked), jump=row(0.0), earnings=row(False), quality=row(True), prev_close=row(100.0))
 
 
-def states(pot, days_left, plain_daily):
-    cfg = dict(CFG, prefer=pl.PREFER, cap_other=pl.CAP_OTHER / pl.SECURITY_SHARE)
+def states(pot, days_left, plain_daily, held):
+    cfg = pl.LIVE
     out = []
     for key, label, note, core_rank, blocked in (
             ("cheap", "軸が割安", "軸の2つが自分の2年で下から2割以内。量を2倍にする（上限あり）", 15.0, False),
             ("normal", "ふつう", "軸に8割、ほかの1銘柄に2割", 50.0, False),
             ("rich", "軸が割高", "軸が上から2割以内。軸は半分に減らし、ほかの3銘柄に分ける", 85.0, False),
-            ("none", "買えるものが無い", "全部がボリンジャーバンド（20日）の +1σ より上か、急騰のあと。軸の1つを半分の量で買う", 100.0, True)):
+            ("none", "買えるものが無い", "全部がボリンジャーバンド（20日）の +1σ より上か、急騰のあと。軸のうち順位の低いほう（差が5以内なら持ち高の少ないほう）を半分の量で買う", 100.0, True)):
         day, panels = made_up(core_rank, blocked)
-        orders = decide(day, pot, pd.Series(0.0, index=pl.CORE + STAND_INS), days_left, plain_daily, panels, pl.CORE, STAND_INS, cfg)
+        shares = pd.Series({s: held.get(s, 0.0) / 100.0 for s in pl.CORE + STAND_INS})      # the real core holdings at the made-up price of 100: they settle which core name the last state buys
+        orders = decide(day, pot, shares, days_left, plain_daily, panels, pl.CORE, STAND_INS, cfg)
         out.append(dict(key=key, label=label, note=note, total=round(sum(orders.values()), 2),
                         parts=[dict(name=s, core=s in pl.CORE, dollars=round(v, 2)) for s, v in orders.items()]))
     return out
@@ -93,7 +94,7 @@ def main():
     days_left = days - done
     plain_daily = min((cash + sum(held.values())) / days, pl.DAILY_CAP_YEN / 2 / rate)
     pots = pl.settle_pots(state.get("pots"), slots, cash)
-    cfg = dict(CFG, prefer=pl.PREFER, cap_other=pl.CAP_OTHER / pl.SECURITY_SHARE)
+    cfg = pl.LIVE
 
     # The next session, as plan_live.py would decide it.
     orders = decide(day, pots["security"], shares, days_left, plain_daily * pl.SECURITY_SHARE, panels, pl.CORE, others, cfg)
@@ -112,7 +113,7 @@ def main():
     base = {o["name"]: o["dollars"] for o in real}               # before the floor, for the look ahead below
     for o in real:
         o["dollars"] = round(o["dollars"] + raised.get(o["name"], 0.0), 2)
-    four = states(pots["security"], days_left, plain_daily * pl.SECURITY_SHARE)
+    four = states(pots["security"], days_left, plain_daily * pl.SECURITY_SHARE, held)
     ordinary = [dict(pot="security", name=p["name"], dollars=p["dollars"]) for p in four[1]["parts"]]
     ordinary += [dict(pot=s, name=names_of[s][done % len(names_of[s])], dollars=round(pots[s] / days_left, 2)) for s in slots]
     blocked = panels["above_band"].loc[day].fillna(False) | (panels["jump"].loc[day] >= CFG["jump"])
@@ -138,6 +139,9 @@ def main():
 
     # The last day of the plan if every morning looked like the next one: security buys the same names in the same
     # proportions at that morning's pace, the slots follow their turns, and the floor is kept as on a real day.
+    # While nothing in security can be bought, the half-pace buy goes each day to the core name held least by then
+    # (pl.FALLBACK_TIE: with prices standing still the two ranks stay level).
+    now_state = "none" if all(blocked[s] for s in pl.CORE) and not any(o["name"] not in pl.CORE for o in real if o["pot"] == "security") else "other"
     bought, left = {}, dict(pots)
     security = {o["name"]: base[o["name"]] for o in real if o["pot"] == "security"}
     pace = sum(security.values()) / (pots["security"] / days_left)
@@ -145,7 +149,10 @@ def main():
     for k, d in enumerate(ahead_days):
         remaining = days_left - k
         budget = min(left["security"] / remaining * pace, 2 * plain_daily * pl.SECURITY_SHARE, left["security"])
-        today = {n: budget * v / sum(security.values()) for n, v in security.items()} if security else {}
+        if now_state == "none" and security:
+            today = {min(pl.CORE, key=lambda n: held.get(n, 0.0) + bought.get(n, 0.0)): budget}
+        else:
+            today = {n: budget * v / sum(security.values()) for n, v in security.items()} if security else {}
         paying = {}
         for s in slots:
             name = turns[s][k]["name"] if s in turns else (None if s in pl.HOLD or waits.loc[d, s] else s)
@@ -169,7 +176,7 @@ def main():
         design=[dict(pot="security", label=LABEL["security"], share=pl.SECURITY_SHARE, names=pl.CORE, others=len(others), hold=False)]
                + [dict(pot=s, label=LABEL[s], share=round((1 - pl.SECURITY_SHARE) / len(slots), 4), names=names_of[s], hold=s in pl.HOLD) for s in slots],
         pots=[dict(pot=k, label=LABEL[k], cash=round(v, 2), per_day=round(v / days_left, 2)) for k, v in pots.items()],
-        states=four, now_state="none" if all(blocked[s] for s in pl.CORE) and not any(o["name"] not in pl.CORE for o in real if o["pot"] == "security") else "other",
+        states=four, now_state=now_state,
         blocked=int(blocked.sum()), watched=len(symbols), rich=rich,
         next=dict(real=real, ordinary=ordinary, real_total=round(alone + sum(raised.values()), 2), ordinary_total=round(sum(o["dollars"] for o in ordinary), 2),
                   floor=round(floor, 2), floor_yen=pl.DAILY_FLOOR_YEN, alone_total=round(alone, 2), raised={n: round(v, 2) for n, v in raised.items()}),

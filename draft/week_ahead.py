@@ -38,7 +38,7 @@ PATHS = {"flat": lambda k: 0.0, "up 1% a day": lambda k: 0.01, "down 1% a day": 
 def walk(path, bars, symbols, slot_names, state, cash, shares, look, sale_first=False):
     """Run the rules over `look` sessions; the close of session k is the close before it times 1 + path(k)."""
     others, slots = [s for s in symbols if s not in pl.CORE], list(pl.SLOTS)
-    cfg = dict(CFG, prefer=pl.PREFER, cap_other=pl.CAP_OTHER / pl.SECURITY_SHARE)
+    cfg = pl.LIVE
     bars = {f: bars[f].copy() for f in bars}
     last = bars["close"].dropna(how="all").index[-1]
     ahead = pd.bdate_range(last + pd.Timedelta(days=1), periods=look)
