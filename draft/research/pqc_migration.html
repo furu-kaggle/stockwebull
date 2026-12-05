@@ -1,0 +1,394 @@
+<title>耐量子暗号の移行マップ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700&display=swap">
+<style>
+/* layout: one reading column; findings first, then a two-panel time map (2027 by month, 2028-2035 by year) with one row per actor, then the 2027 calendar and the progress table */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #171a1f; --muted: #5d6470; --line: #dde1e7;
+  --accent: #257de0; --warn-bg: #fff1d6; --warn-line: #f2a600;
+  --good: #008a17; --mid: #b67a00; --weak: #ec4647;
+  --font-body: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+  --font-head: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14161a; --surface: #1c1f25; --fg: #eceef1; --muted: #9aa1ad; --line: #30353e;
+  --accent: #338ced; --warn-bg: #3a2f14; --warn-line: #d28e05;
+  --good: #0aac23; --mid: #f2a600; --weak: #eb6263; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #14161a; --surface: #1c1f25; --fg: #eceef1; --muted: #9aa1ad; --line: #30353e;
+  --accent: #338ced; --warn-bg: #3a2f14; --warn-line: #d28e05;
+  --good: #0aac23; --mid: #f2a600; --weak: #eb6263; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.75;
+       padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px }
+main { max-width: 840px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px }
+header .date { color: var(--muted); font-size: 13px; letter-spacing: .04em }
+h1 { font-family: var(--font-head); font-size: 28px; line-height: 1.35; margin: 4px 0 8px; text-wrap: balance }
+h2 { font-family: var(--font-head); font-size: 21px; line-height: 1.4; margin: 0 0 4px; text-wrap: balance }
+h3 { font-size: 15px; margin: 0 }
+p { margin: 0 0 10px; max-width: 43em }
+section { min-width: 0 }
+.lead { font-size: 16px }
+.sub { color: var(--muted); margin-bottom: 12px }
+.note { color: var(--muted); font-size: 13px; max-width: 46em; margin-top: 10px }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px }
+ol, ul { margin: 0 0 8px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top }
+thead th { color: var(--muted); font-weight: 500; font-size: 12.5px; border-bottom: 1px solid var(--muted) }
+td:first-child { min-width: 7em; font-weight: 500 }
+td small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.5 }
+a { color: var(--accent) }
+
+/* the map */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; margin: 6px 0 2px }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
+.dot { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; flex: none }
+.dot.done { background: var(--accent) }
+.dot.step { background: var(--surface); border: 2.5px solid var(--accent) }
+.swatch { width: 18px; height: 12px; background: var(--warn-bg); border-left: 1px solid var(--warn-line); border-right: 1px solid var(--warn-line); flex: none }
+.dash { width: 0; height: 14px; border-left: 2px dashed var(--muted); flex: none }
+.map { position: relative }
+.grp, .row { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 4px 16px }
+.grp { align-items: end; margin-top: 22px; padding-bottom: 4px }
+.grp:first-child { margin-top: 8px }
+.row { align-items: center; padding: 7px 0; border-top: 1px solid var(--line) }
+.axis, .tracks { display: grid; grid-template-columns: 45fr 55fr; gap: 10px; min-width: 0 }
+.axis > div { position: relative; height: 36px; font-size: 11px; color: var(--muted) }
+.axis .cap { position: absolute; left: 0; top: 0; font-weight: 500; white-space: nowrap }
+.axis .tick { position: absolute; bottom: 0; transform: translateX(-50%); white-space: nowrap; left: calc(8px + (100% - 16px) * var(--x)) }
+.who { min-width: 0; display: flex; flex-direction: column; line-height: 1.45 }
+.who b { font-size: 14px }
+.who .goal { font-size: 13px }
+.who .memo { font-size: 12px; color: var(--muted) }
+.track { position: relative; height: 30px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px }
+.track i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); left: calc(8px + (100% - 16px) * var(--x)) }
+.track .band { position: absolute; top: 0; bottom: 0; background: var(--warn-bg); border-left: 1px solid var(--warn-line); border-right: 1px solid var(--warn-line);
+               left: calc(8px + (100% - 16px) * var(--x)); width: calc((100% - 16px) * var(--w)); box-sizing: border-box }
+.track .now { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px dashed var(--muted); left: calc(8px + (100% - 16px) * var(--x)) }
+.mark { position: absolute; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; left: calc(8px + (100% - 16px) * var(--x));
+        background: none; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; border-radius: 50% }
+.mark span { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; transition: transform .12s }
+.mark.done span { background: var(--accent); box-shadow: 0 0 0 2px var(--surface) }
+.mark.step span { background: var(--surface); border: 2.5px solid var(--accent) }
+.mark:hover span, .mark[aria-expanded="true"] span { transform: scale(1.3) }
+.mark:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px }
+.none { grid-column: 1 / -1; height: 30px; border: 1px dashed var(--line); border-radius: 6px; display: grid; place-items: center; font-size: 12px; color: var(--muted) }
+.tip { position: absolute; z-index: 5; width: max-content; max-width: min(300px, 100%); background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 8px;
+       box-shadow: 0 6px 20px rgba(0, 0, 0, .18); padding: 8px 12px; font-size: 13px; line-height: 1.55; pointer-events: none }
+.tip b { display: block }
+.tip small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px }
+details { margin-top: 14px }
+summary { cursor: pointer; font-size: 13px; color: var(--accent) }
+@media (max-width: 640px) {
+  .grp, .row { grid-template-columns: minmax(0, 1fr) }
+  .grp { align-items: start; gap: 8px }
+  .row { gap: 6px; padding: 10px 0 }
+  .axis .c { display: none }
+}
+@media (prefers-reduced-motion: reduce) { .mark span { transition: none } }
+
+/* the 2027 calendar */
+.cal { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 18px }
+.cal li { display: contents }
+.cal time, .cal div { padding: 9px 0; border-top: 1px solid var(--line) }
+.cal time { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }
+.cal .cut { display: block; grid-column: 1 / -1; background: var(--warn-bg); border-top: 1px solid var(--warn-line); border-bottom: 1px solid var(--warn-line); padding: 4px 12px; font-size: 13px; font-weight: 500 }
+.cal .cut + li time, .cal .cut + li div { border-top: 0 }
+
+/* the progress table */
+.st { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 500 }
+.st::before { content: ""; width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; flex: none }
+.st.ok::before { background: var(--good) }
+.st.part::before { background: linear-gradient(90deg, var(--mid) 50%, transparent 50%); border: 2px solid var(--mid) }
+.st.todo::before { border: 2px solid var(--weak) }
+.st.na::before { width: 11px; height: 2px; border-radius: 0; background: var(--muted) }
+.keys { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; margin: 8px 0 10px }
+dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; font-size: 14px }
+dt { font-weight: 700 }
+dd { margin: 0 }
+@media (max-width: 520px) { dl { grid-template-columns: minmax(0, 1fr); gap: 2px } dd { margin-bottom: 8px } }
+.src { font-size: 13px; color: var(--muted) }
+.src li { overflow-wrap: anywhere }
+</style>
+<main>
+  <header>
+    <div class="date">2026年12月5日 時点</div>
+    <h1>耐量子暗号の移行マップ</h1>
+    <p class="lead">Anthropic と OpenAI は、自社のシステムを 2027年前半までに耐量子暗号へ移すと表明しました。ほかの会社や政府は、いつまでに移すと言っていて、いまどこまで進んでいるのか。公表されている期限を1枚の図に並べました。</p>
+  </header>
+
+  <section class="box">
+    <h2>わかったこと</h2>
+    <ul>
+      <li><b>「2027年前半」と言っているのは Anthropic と OpenAI だけです。</b>次に早いのは Cloudflare の2027年中で、Google と Microsoft は2029年です。</li>
+      <li><b>政府の期限は2030〜2035年のままです。</b>NSA は 12/2 に「直ちに加速を」と勧告しましたが、日付は変えていません。</li>
+      <li><b>進んでいるのは暗号化（鍵交換）で、署名・証明書はこれからです。</b>証明書の切り替えの節目が、2027年1〜6月に集まっています。</li>
+      <li><b>ビットコインには期限がありません。</b>署名だけで守る仕組みで、いまは案を作る段階です。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>だれが、いつまでに</h2>
+    <p class="sub">左は2027年を月ごとに、右は2028〜2035年を年ごとに見た図です。左右で目盛りの幅が違います。</p>
+    <div class="legend" aria-hidden="true">
+      <span><span class="dot done"></span>完了の目標</span>
+      <span><span class="dot step"></span>途中の節目</span>
+      <span><span class="swatch"></span>2027年前半</span>
+      <span><span class="dash"></span>いま（2026/12/5）</span>
+    </div>
+    <div class="map" id="map"></div>
+    <p class="note">印にカーソルを合わせる（スマホはタップする）と内容が出ます。年だけが公表されている目標は、その年の終わりに置いています。</p>
+    <details>
+      <summary>図の内容を表で見る</summary>
+      <div class="scroll"><table id="list"><thead><tr><th>だれが</th><th>時期</th><th>内容</th><th>情報の出どころ</th></tr></thead><tbody></tbody></table></div>
+    </details>
+  </section>
+
+  <section>
+    <h2>2027年の予定</h2>
+    <p class="sub">2027年前半までに予定されている節目を、日付の順に並べました。</p>
+    <ol class="cal">
+      <li><time>2026年末</time><div>EU の加盟国が、国ごとの移行計画を公表する期限。Cloudflare は、社内の認証局などの主要部品を対応させる。</div></li>
+      <li><time>2027/1/1</time><div>米国の国家安全保障システムで、新しく調達する機器は新しい暗号（CNSA 2.0）への対応が必須になる。</div></li>
+      <li><time>2027年1月末</time><div>ビットコインの開発者9人が、耐量子の署名方式などの案を出す目標。</div></li>
+      <li><time>2027年はじめ</time><div>Chrome が新しい形式の証明書（MTC）に対応する予定。Cloudflare は耐量子の認証局を立ち上げ、最初の MTC を発行する。</div></li>
+      <li><time>2027/3/15</time><div>Chrome が、ECDSA P-256 という方式を使う認証局の鍵を信頼しなくなる。対象の証明書を使うサイトには全画面の警告が出るので、それまでに入れ替えが要る。</div></li>
+      <li><time>2027年3月末</time><div>日本政府が、移行の工程表を作る期限（2026年度中）。Cloudflare は、耐量子の証明書を発行できる状態にする。</div></li>
+      <li><time>2027年6月末</time><div>Anthropic と OpenAI が、自社システムの移行を終える目標。Cloudflare は、通信の暗号化と認証の両方を耐量子にする。</div></li>
+      <li class="cut">ここまでが2027年前半</li>
+      <li><time>2027年中</time><div>Cloudflare が、全製品と社内基盤を完全に耐量子にする。重要な取引先にも同じ期限を義務づける。Let's Encrypt は、MTC を発行する本番環境を用意する。</div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>いまの進み具合</h2>
+    <p class="sub">移行には2つの部分があります。暗号化（鍵交換）は多くの会社で既定になりました。署名・証明書は、どこもまだ途中です。</p>
+    <div class="keys" aria-hidden="true">
+      <span class="st ok">済み（主な経路で既定）</span>
+      <span class="st part">進行中（一部で使える）</span>
+      <span class="st todo">これから（計画や案の段階）</span>
+      <span class="st na">公表なし・対象外</span>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>だれが</th><th>暗号化（鍵交換）</th><th>署名・証明書</th></tr></thead>
+      <tbody>
+        <tr><td>Anthropic・OpenAI</td><td><span class="st na">公表なし</span></td><td><span class="st na">公表なし</span><small>目標の時期だけを公表</small></td></tr>
+        <tr><td>Cloudflare</td><td><span class="st ok">済み</span><small>人からの接続の73%が耐量子。2022年から既定</small></td><td><span class="st part">進行中</span><small>訪問者に見せる証明書はまだ従来型。2027年1〜3月に発行を始める予定</small></td></tr>
+        <tr><td>Google</td><td><span class="st ok">済み</span><small>Chrome は2024年から既定。社内の通信は2025年10月から</small></td><td><span class="st part">進行中</span><small>Chrome は2027年はじめに MTC に対応する予定</small></td></tr>
+        <tr><td>Microsoft</td><td><span class="st part">進行中</span><small>Windows 11 と Server 2025 で使える。Azure は順次</small></td><td><span class="st part">進行中</span><small>社内向けの認証局が耐量子の証明書を発行できる（2026年5月）</small></td></tr>
+        <tr><td>Amazon（AWS）</td><td><span class="st part">進行中</span><small>鍵の管理や証明書の管理などの主なサービスで使える。CloudFront は既定</small></td><td><span class="st part">進行中</span><small>社内向けの認証局が耐量子の証明書を発行できる</small></td></tr>
+        <tr><td>Apple</td><td><span class="st ok">済み</span><small>iMessage は2024年から。iOS 26 と macOS Tahoe は、相手が対応していれば既定</small></td><td><span class="st todo">これから</span><small>iMessage の署名は従来型のまま</small></td></tr>
+        <tr><td>Meta</td><td><span class="st part">進行中</span><small>社内の通信で使用。WhatsApp は未発表</small></td><td><span class="st na">公表なし</span></td></tr>
+        <tr><td>Oracle</td><td><span class="st part">進行中</span><small>Java 27（2026年9月）とデータベース 26ai で対応</small></td><td><span class="st part">進行中</span><small>データベース 26ai が耐量子の証明書に対応</small></td></tr>
+        <tr><td>Firefox（Mozilla）</td><td><span class="st ok">済み</span><small>通信の52%が耐量子。2024年10月から対応</small></td><td><span class="st todo">これから</span><small>公に信頼された耐量子の認証局がまだない。社内用の証明書には11月に対応</small></td></tr>
+        <tr><td>Let's Encrypt</td><td><span class="st na">対象外</span></td><td><span class="st todo">これから</span><small>試験環境は2026年後半、本番は2027年の予定</small></td></tr>
+        <tr><td>OpenSSH・OpenSSL</td><td><span class="st ok">済み</span><small>OpenSSH は 10.0（2025年4月）から既定</small></td><td><span class="st part">進行中</span><small>OpenSSL 3.5（2025年4月）から耐量子の署名が使える</small></td></tr>
+        <tr><td>ビットコイン</td><td><span class="st na">対象外</span><small>鍵交換を使わない</small></td><td><span class="st todo">これから</span><small>BIP-360 は下書き。耐量子の署名方式は未選定</small></td></tr>
+        <tr><td>イーサリアム</td><td><span class="st na">対象外</span></td><td><span class="st todo">これから</span><small>本番にはまだ入っていない。試験ネットで毎週検証中</small></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Amazon、Apple、Meta、Oracle の行は、各社の発表ではなく、まとめサイト（PQC Consultancy、2026年11月）によります。</p>
+  </section>
+
+  <section>
+    <h2>言葉の説明</h2>
+    <dl>
+      <dt>暗号化（鍵交換）</dt><dd>通信の中身を隠すための鍵を決める手順です。いま盗んでおいて後で解読する、という攻撃があるので、先に移行が進みました。</dd>
+      <dt>署名・証明書</dt><dd>相手が本物だと確かめる仕組みです。サイトの証明書、ソフトの更新、ビットコインの送金がこれに当たります。</dd>
+      <dt>MTC</dt><dd>Merkle Tree Certificates の略です。耐量子の署名はサイズが大きいので、ウェブ向けに小さくまとめる新しい証明書の形式です。</dd>
+      <dt>CNSA 2.0</dt><dd>NSA が国家安全保障システム向けに決めた、耐量子の暗号の組み合わせです。</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>確かめきれていない点</h2>
+    <ul>
+      <li>米国の国家安全保障システムが完全に耐量子になる時期は、資料によって2031年末と2035年に分かれます。図には両方を載せ、完了は2035年としました。</li>
+      <li>Let's Encrypt の MTC は「2027年2月上旬」という報道がありますが、元の発表では確認できませんでした。図では2027年としています。</li>
+      <li>オーストラリアの期限と、米国の大統領令の日付は、解説記事によります。原文は読めていません。</li>
+      <li>NSA の勧告の原文は取得できませんでした。内容は報道3本で確かめています。</li>
+      <li>Anthropic と OpenAI は、どの暗号に弱点があったかを公表していません。この図は「いつまでに移すか」だけを扱います。</li>
+    </ul>
+  </section>
+
+  <section class="box">
+    <h2>積み立てとの関係</h2>
+    <ul>
+      <li>政府の期限が2030〜2035年のままなので、移行の作業は数年続く見込みです。</li>
+      <li>積み立ての銘柄でこの図に出てくるのは Cloudflare（NET）だけです。耐量子の部品や候補の銘柄は「耐量子暗号の候補銘柄」のページにあります。</li>
+      <li>買い止めと売りの判定は変えていません。これまでどおり、割高さとボリンジャーバンドで決めます。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>出典</h2>
+    <ul class="src">
+      <li><a href="https://www.anthropic.com/news/joint-statement-cryptography">Joint statement from Anthropic and OpenAI on recent advances in cryptography</a>（Anthropic、2026/12/5）</li>
+      <li><a href="https://openai.com/index/joint-statement-recent-advances-cryptography/">Joint statement from OpenAI and Anthropic on recent advances in cryptography</a>（OpenAI、2026/12/5）</li>
+      <li><a href="https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf">Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities</a>（ホワイトハウス、2026/12/2）</li>
+      <li><a href="https://blog.cloudflare.com/project-quantum-leap/">Cloudflare will be fully post-quantum in 2027</a>（Cloudflare、2026/12/3）</li>
+      <li><a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/">Accelerating our post-quantum transition</a>（Mozilla、2026/12/3）</li>
+      <li><a href="https://www.bleepingcomputer.com/news/security/google-chrome-to-block-ecdsa-p-256-ca-certs-amid-cryptography-warnings/">Google Chrome to block ECDSA P-256 CA certs amid cryptography warnings</a>（BleepingComputer、2026/12/4）</li>
+      <li><a href="https://letsencrypt.org/2026/06/03/pq-certs">A Post-Quantum Future for Let's Encrypt</a>（Let's Encrypt、2026/6/3）</li>
+      <li><a href="https://microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts">Microsoft advances quantum-safe security as the risk timeline shifts</a>（Microsoft、2026/6/30）</li>
+      <li><a href="https://robertz.co/knowledge/computer-science/quantum-computing/post-quantum-crypto/google-post-quantum-migration/">Google's post-quantum migration: what shipped, and when</a>（Rob's Lab、2026/11/5）</li>
+      <li><a href="https://pqcconsultancy.com/vendor-pqc-timeline.html">Vendor PQC Timeline</a>（PQC Consultancy、2026年11月）</li>
+      <li><a href="https://thequantuminsider.com/2026/08/07/post-quantum-cryptography-timelines/">Post-Quantum Cryptography Timelines</a>（The Quantum Insider、2026/8/7）</li>
+      <li><a href="https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html">NSA Urges Immediate Post-Quantum Migration</a>（The Hacker News、2026/12/3）</li>
+      <li><a href="https://quantumcomputingreport.com/nsa-advises-immediate-acceleration-of-post-quantum-cryptography-transition-ahead-of-2027-cnsa-2-0-procurement-mandate/">NSA Advises Immediate Acceleration of Post-Quantum Cryptography Transition</a>（Quantum Computing Report、2026/12/2）</li>
+      <li><a href="https://www.encryptionconsulting.com/nsa-pqc-advisory-cnsa-2-0-2027-deadline/">NSA's PQC Advisory and the 2027 CNSA 2.0 Deadline</a>（Encryption Consulting、2026/12/3）</li>
+      <li><a href="https://www.encryptionconsulting.com/pqc-migration-deadlines-by-country/">Post-Quantum Cryptography Migration Deadlines by Country</a>（Encryption Consulting、2026/9/21）</li>
+      <li><a href="https://postquantum.com/security-pqc/japan-nco-pqc-2035-target/">Japan Sets 2035 PQC Target</a>（PostQuantum、2025/12/23）</li>
+      <li><a href="https://ethereum.org/roadmap/security/quantum-resistance/">Post-quantum cryptography on Ethereum</a>（ethereum.org、2026/10/23 更新）</li>
+      <li><a href="https://www.techtimes.com/articles/332241/20261204/bitcoin-quantum-resistant-upgrade-jeremy-rubin-proposes-four-opcodes-not-one-signature-scheme.htm">Bitcoin Quantum-Resistant Upgrade: Jeremy Rubin Proposes Four Opcodes</a>（TechTimes、2026/12/4）</li>
+      <li><a href="https://www.pymnts.com/cybersecurity/2026/quantum-risk-puts-banks-payment-partners-under-scrutiny/">Quantum Risk Puts Banks' Payment Partners Under Scrutiny</a>（PYMNTS、2026/12/3）</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  // Panel a: months since 2026-12-01 (0 to 13). Panel b: years (2028 to 2036). A year-only target sits at the end of its year.
+  const A = (m) => ({ p: "a", x: m / 13 }), B = (y) => ({ p: "b", x: (y - 2028) / 8 });
+  const done = (at, when, text) => Object.assign({ k: "done", when, text }, at), step = (at, when, text) => Object.assign({ k: "step", when, text }, at);
+  const GROUPS = [
+    { title: "声明を出した2社", rows: [
+      { who: "Anthropic・OpenAI", goal: "完了の目標：2027年前半", memo: "自社のシステム。「数年先」から前倒し", src: "両社の共同声明（12/5）",
+        marks: [done(A(6.97), "2027年6月末まで", "自社システムの移行を終える。重要なシステムはさらに早く")] },
+    ] },
+    { title: "テック・クラウド大手", rows: [
+      { who: "Cloudflare", goal: "完了の目標：2027年中", memo: "12/3 に2029年から前倒し", src: "会社の発表（12/3）",
+        marks: [step(A(0.97), "2026年末まで", "社内の認証局などの主要部品が耐量子に対応"),
+                step(A(3.97), "2027年3月末まで", "耐量子の証明書（MTC）を発行できる状態に"),
+                step(A(6.97), "2027年6月末まで", "耐量子のトークン。暗号化と認証の両方が耐量子の TLS・SSH"),
+                done(A(12.9), "2027年中", "全製品と社内基盤が完全に耐量子。重要な取引先にも義務づけ")] },
+      { who: "Google", goal: "完了の目標：2029年", memo: "2026/3/25 に公表。製品ごとの日付はなし", src: "解説記事と Let's Encrypt の発表",
+        marks: [done(B(2029.92), "2029年", "自社サービスの移行を終える")] },
+      { who: "Microsoft", goal: "完了の目標：2029年", memo: "2026/6/30 に2033年から前倒し", src: "会社の発表（6/30）",
+        marks: [done(B(2029.92), "2029年", "製品とサービスを耐量子暗号へ移す")] },
+      { who: "Amazon（AWS）", goal: "完了の日付：公表なし", memo: "段階的に進める方針", src: "まとめサイト" },
+      { who: "Apple", goal: "完了の日付：公表なし", memo: "", src: "まとめサイト" },
+      { who: "Meta", goal: "完了の日付：公表なし", memo: "", src: "まとめサイト" },
+      { who: "Oracle", goal: "完了の日付：公表なし", memo: "", src: "まとめサイト" },
+    ] },
+    { title: "ウェブの土台", rows: [
+      { who: "Chrome（証明書）", goal: "次の節目：2027/3/15", memo: "鍵交換は2024年から既定", src: "報道（12/4）",
+        marks: [step(A(2.0), "2027年はじめ", "認証局と協力して、新しい形式の証明書（MTC）に対応"),
+                step(A(3.47), "2027/3/15", "ECDSA P-256 を使う認証局の鍵を信頼しなくなる")] },
+      { who: "Firefox（Mozilla）", goal: "日付：公表なし", memo: "12/3 に前倒しを表明。工程表は数週間以内に出す", src: "Mozilla の発表（12/3）" },
+      { who: "Let's Encrypt", goal: "次の節目：2027年", memo: "無料の証明書の発行元", src: "Let's Encrypt の発表（6/3）",
+        marks: [step(A(12.9), "2027年", "新しい形式の証明書（MTC）を発行する本番環境")] },
+      { who: "OpenSSH・OpenSSL", goal: "部品は対応済み", memo: "2025年4月の版から", src: "まとめサイト" },
+    ] },
+    { title: "政府・標準", rows: [
+      { who: "米国：国家安全保障システム", goal: "完了の目標：2035年", memo: "NSA は 12/2 に加速を勧告。日付は変更なし", src: "報道3本",
+        marks: [step(A(1.0), "2027/1/1", "新しく調達する機器は CNSA 2.0 への対応が必須"),
+                step(B(2030.92), "2030年末", "対応していない機器を廃止"),
+                step(B(2031.92), "2031年末", "全面的な耐量子化を義務づけ（資料によっては2035年）"),
+                done(B(2035.92), "2035年", "すべての国家安全保障システムが耐量子")] },
+      { who: "米国：連邦政府の重要システム", goal: "完了の目標：2031年末", memo: "大統領令 14412（2026/6/22）", src: "解説記事",
+        marks: [step(B(2030.92), "2030/12/31", "鍵交換を耐量子に"), done(B(2031.92), "2031/12/31", "電子署名を耐量子に")] },
+      { who: "NIST（標準）", goal: "従来方式は2035年以降不可", memo: "", src: "NIST IR 8547",
+        marks: [step(B(2030.92), "2030年より後", "量子に弱い方式は非推奨"), done(B(2035.92), "2035年より後", "量子に弱い方式は使用不可")] },
+      { who: "英国（NCSC）", goal: "完了の目標：2035年", memo: "12/2 以降も日付は変更なし", src: "報道と解説記事",
+        marks: [step(B(2028.92), "2028年まで", "洗い出しと最初の計画"), step(B(2031.92), "2031年まで", "優先度の高いものを移行"), done(B(2035.92), "2035年まで", "移行を完了")] },
+      { who: "EU", goal: "完了の目標：2035年末", memo: "", src: "解説記事",
+        marks: [step(A(0.97), "2026年末", "加盟国が国の計画を公表"), step(B(2030.92), "2030年末", "重要インフラの高リスクな用途を移行"), done(B(2035.92), "2035年末", "移行を完了")] },
+      { who: "オーストラリア", goal: "完了の目標：2030年末", memo: "主な国で最も早い", src: "解説記事",
+        marks: [step(A(0.97), "2026年末", "移行計画を固める"), step(B(2028.92), "2028年末", "重要システムの移行を始める"), done(B(2030.92), "2030年末", "政府のシステムから従来の公開鍵暗号をなくす")] },
+      { who: "日本", goal: "完了の目標：2035年", memo: "国家サイバー統括室の中間報告", src: "解説記事",
+        marks: [step(A(3.97), "2027年3月末まで", "移行の工程表を作る（2026年度中）"), done(B(2035.92), "2035年まで", "政府機関の移行を完了")] },
+    ] },
+    { title: "暗号資産", rows: [
+      { who: "ビットコイン", goal: "期限なし", memo: "変更には参加者の合意が要る", src: "報道（12/4）",
+        marks: [step(A(1.97), "2027年1月末", "開発者9人が案を出す目標（署名方式、組み込み方、新しい出力型）"),
+                step(B(2028.08), "早くて2028年", "BIP-360 が有効になる時期の見立て（Spark の分析）")] },
+      { who: "イーサリアム", goal: "中核部分：2029年ごろ", memo: "計画上の節目で、約束ではない", src: "ethereum.org",
+        marks: [done(B(2029.92), "2029年ごろ", "耐量子の中核部分を整える。全面的な移行はその先")] },
+    ] },
+    { title: "金融", rows: [
+      { who: "米国の銀行・金融", goal: "業界の期限なし", memo: "NY 州の当局が 12/3 に注意喚起。新しい期限はなし", src: "報道（12/3）" },
+    ] },
+  ];
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const at = (e, x) => { e.style.setProperty("--x", x); return e; };
+  const map = document.getElementById("map"), list = document.querySelector("#list tbody");
+  const tip = el("div", "tip"); tip.hidden = true;
+  let open = null;
+
+  const axis = () => {
+    const box = el("div", "axis"), a = el("div"), b = el("div");
+    a.append(el("span", "cap", "2027年（月ごと）"));
+    [[1, "1月"], [4, "4月"], [7, "7月"], [10, "10月"]].forEach(([m, t]) => a.append(at(el("span", "tick", t), m / 13)));
+    b.append(el("span", "cap", "2028〜2035年（年ごと）"));
+    for (let y = 2028; y <= 2035; y++) {
+      const t = at(el("span", "tick"), (y + 0.5 - 2028) / 8);
+      t.append(el("span", "c", "20"), String(y).slice(2));
+      b.append(t);
+    }
+    box.append(a, b);
+    return box;
+  };
+  const track = (panel) => {
+    const t = el("div", "track");
+    if (panel === "a") {
+      const band = at(el("span", "band"), 1 / 13); band.style.setProperty("--w", 6 / 13);
+      t.append(band);
+      [4, 10].forEach((m) => t.append(at(el("i"), m / 13)));
+      t.append(at(el("span", "now"), 0.13 / 13));
+    } else for (let k = 1; k < 8; k++) t.append(at(el("i"), k / 8));
+    return t;
+  };
+  const show = (btn, row, m) => {
+    hide();
+    tip.replaceChildren(el("b", null, m.when), document.createTextNode(m.text), el("small", null, row.who + "｜" + row.src));
+    tip.hidden = false;
+    const c = map.getBoundingClientRect(), r = btn.getBoundingClientRect();
+    const x = Math.max(0, Math.min(r.left + r.width / 2 - c.left - tip.offsetWidth / 2, c.width - tip.offsetWidth));
+    let y = r.top - c.top - tip.offsetHeight - 4;
+    if (y < 0) y = r.bottom - c.top + 4;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+    btn.setAttribute("aria-expanded", "true"); open = btn;
+  };
+  const hide = () => { tip.hidden = true; if (open) open.setAttribute("aria-expanded", "false"); open = null; };
+
+  GROUPS.forEach((g) => {
+    const head = el("div", "grp"); head.append(el("h3", null, g.title), axis()); map.append(head);
+    g.rows.forEach((row) => {
+      const line = el("div", "row"), who = el("div", "who"), tracks = el("div", "tracks");
+      who.append(el("b", null, row.who), el("span", "goal", row.goal));
+      if (row.memo) who.append(el("span", "memo", row.memo));
+      if (row.marks) {
+        const t = { a: track("a"), b: track("b") };
+        row.marks.forEach((m) => {
+          const btn = at(el("button", "mark " + m.k), m.x);
+          btn.type = "button"; btn.setAttribute("aria-expanded", "false");
+          btn.setAttribute("aria-label", row.who + "：" + m.when + "、" + m.text + "（" + (m.k === "done" ? "完了の目標" : "途中の節目") + "）");
+          btn.append(el("span"));
+          btn.addEventListener("mouseenter", () => show(btn, row, m));
+          btn.addEventListener("mouseleave", hide);
+          btn.addEventListener("focus", () => show(btn, row, m));
+          btn.addEventListener("blur", hide);
+          btn.addEventListener("click", (e) => { e.stopPropagation(); show(btn, row, m); });
+          t[m.p].append(btn);
+          const tr = el("tr");
+          tr.append(el("td", null, row.who), el("td", null, m.when), el("td", null, m.text + (m.k === "done" ? "（完了の目標）" : "")), el("td", null, row.src));
+          list.append(tr);
+        });
+        tracks.append(t.a, t.b);
+      } else {
+        tracks.append(el("div", "none", "日付の公表なし"));
+        const tr = el("tr");
+        tr.append(el("td", null, row.who), el("td", null, "—"), el("td", null, row.goal + (row.memo ? "。" + row.memo : "")), el("td", null, row.src));
+        list.append(tr);
+      }
+      line.append(who, tracks); map.append(line);
+    });
+  });
+  map.append(tip);
+  document.addEventListener("click", hide);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+})();
+</script>
