@@ -9,7 +9,12 @@ goes) and 10% for each other slot (one company or fund, or a few names bought on
 pot spends its own cash divided by the days left. A security name that fails the band / jump check is not bought
 (the money stays in the security pot); a slot is bought every day unless it jumped 15% in five days.
 
-Usage: python draft/plan_live.py [--live] [--status]
+With --topup the script looks again during the session (the owner's idea of 2026-12-05, so that a chance to buy is
+not missed and the plan keeps its pace): a security name the morning could not buy, now at or under the +1 sigma
+line of its 20-day Bollinger Bands at the price of the moment, is bought for one step of 1,700 yen. Each look may
+add one step, until the day reaches the daily cap of 9,000 yen. Nothing is sold in a step.
+
+Usage: python draft/plan_live.py [--live] [--status] [--topup]
 """
 import argparse
 import json
@@ -64,6 +69,10 @@ FALLBACK_TIE = 5.0
 # The owner, 2026-12-05: a sale goes out only when the holding is $10 or more above its target. Every sale costs an
 # SEC fee of about one cent (1% of a $1 sale, 0.1% of a $10 sale); buys still start at $1.
 MIN_SALE = 10.0
+# Buy-more steps during the session (--topup). One look buys at most one step; the day never passes DAILY_CAP_YEN.
+STEP_YEN = 1700                       # the owner's ladder: 4,300 -> 6,000 -> 7,700 -> 9,000 yen
+STEP_NAMES = 3                        # at most this many names in one step
+STEP_GAP_MIN = 45                     # minutes that must pass between two steps
 LIVE = dict(CFG, prefer=PREFER, cap_other=CAP_OTHER / SECURITY_SHARE, fallback_tie=FALLBACK_TIE, min_sale=MIN_SALE)     # the settings every look-ahead script shares
 
 
@@ -90,6 +99,43 @@ def latest_prices(data, symbols):
                 prices[item["symbol"]] = float(bars[0]["close"])
                 days.add(pd.Timestamp(bars[0]["time"]).tz_convert("America/New_York").date())
     return pd.Series(prices), days
+
+
+def at_price(panels, close, day, price):
+    """The tables `decide` reads, as they would stand if `price` (one value per name) were today's close: the
+    +1 sigma line of the 20-day bands is drawn with it as the newest point, as a live chart draws it, and the
+    five-day move ends at it. `close` holds the daily closes; its row for `day`, if there is one, is not used."""
+    before = close.loc[:day].iloc[:-1] if day in close.index else close
+    past = before.iloc[-19:]
+    mean = (past.sum() + price) / 20
+    sd = np.sqrt(np.maximum(((past ** 2).sum() + price ** 2) / 20 - mean ** 2, 0))
+    row = lambda v: pd.DataFrame([v], index=[day])
+    kept = {k: panels[k].loc[[day]] for k in ("rank", "z50", "earnings", "quality")}
+    return dict(kept, above_band=row((price > mean + sd) | price.isna()), jump=row(price / before.iloc[-5] - 1), prev_close=row(price))
+
+
+def step_orders(day, pot, shares, days_left, plain_security, panels, close, price, others, room, names=STEP_NAMES, limit=None):
+    """What one buy-more step of `room` dollars would buy at `price` (one value per name): {name: dollars}.
+    Empty when no name that the morning could not buy is under its line now, or when the rules would not buy it.
+    `limit` gives the most dollars a name may still take today (see day_limits); what it cuts off is not spent."""
+    blocked = panels["above_band"].loc[day].fillna(False) | (panels["jump"].loc[day] >= CFG["jump"])
+    info = {}
+    orders = decide(day, pot, shares, days_left, plain_security, at_price(panels, close, day, price), CORE, others, LIVE, info)
+    new = {s: v for s, v in orders.items() if v > 0 and blocked.get(s, False)}
+    if "fallback" in info or not new or names < 1:
+        return {}
+    top = sorted(new.items(), key=lambda kv: -kv[1])[:names]
+    while len(top) > 1 and room * top[-1][1] / sum(v for _, v in top) < CFG["min_order"]:      # too small to send: its part goes to the others
+        top = top[:-1]
+    buys = {s: min(room * v / sum(w for _, w in top), (limit or {}).get(s, np.inf)) for s, v in top}
+    return {s: v for s, v in buys.items() if v >= CFG["min_order"]}
+
+
+def day_limits(names, spent, bought, share):
+    """The most each name outside the core may still take today so that it stays within `share` of the day's buying
+    (the rule that one such name takes at most a third of the day), with `spent` bought today in all and `bought`
+    by name: (bought + x) <= share * (spent + x)."""
+    return {s: max((share * spent - bought.get(s, 0.0)) / (1 - share), 0.0) for s in names}
 
 
 def settle_pots(pots, slots, cash):
@@ -142,6 +188,7 @@ def main():
     parser.add_argument("--live", action="store_true", help="send the orders (default: dry run)")
     parser.add_argument("--status", action="store_true", help="show today's orders, positions and cash, then stop")
     parser.add_argument("--anytime", action="store_true", help="allow --live outside the regular US session")
+    parser.add_argument("--topup", action="store_true", help="look again during the session and buy one more step if a blocked name is under its line now")
     args = parser.parse_args()
     state = json.load(open(STATE)) if os.path.exists(STATE) else {"start": None, "days": 60, "yen_per_dollar": 155.0, "done_days": []}
     client = make_client()
@@ -157,6 +204,9 @@ def main():
     in_session = now_et.weekday() < 5 and (9, 35) <= (now_et.hour, now_et.minute) < (15, 55)
     if args.status:
         show_status(trade, account)
+        return
+    if args.topup:
+        topup(args, state, data, trade, account, symbols, others, slots, today, now_et, in_session)
         return
     if args.live and today.date().isoformat() in state["done_days"]:
         print(f"{today.date()}: orders were already sent today; nothing more is sent.")
@@ -230,7 +280,7 @@ def main():
         print(f"floor of {DAILY_FLOOR_YEN:,} yen a day (${floor:.2f}, the owner's rule of 2026-12-05): the rules alone gave ${before:.2f}; "
               + (", ".join(f"{n} +${v:.2f}" for n, v in raised.items()) + " from their own pots" if raised else "no slot could take more")
               + (f"; ${floor - after:.2f} could not be covered, so the day is smaller" if after < floor - 0.005 else ""))
-    total, sent, failed = 0.0, [], []
+    total, sent, failed, bought = 0.0, [], [], 0.0
     for sym, amount in sorted(orders.items(), key=lambda kv: kv[1]):      # sells first
         side = "BUY" if amount > 0 else "SELL"
         qty = round(abs(amount) / last[sym], 5)
@@ -247,6 +297,7 @@ def main():
                 print("    sent:", resp.status_code, json.dumps(resp.json(), ensure_ascii=False)[:200])
                 sent.append({"symbol": sym, "side": side, "qty": qty, "client_order_id": order["client_order_id"]})
                 pots[pot_of.get(sym, "security")] += (-1 if side == "BUY" else 1) * qty * last[sym]
+                bought += qty * last[sym] if side == "BUY" else 0.0
             except Exception as err:                              # one refusal must not stop the other orders
                 print("    REFUSED:", str(err).split("RequestID")[0][:240])
                 failed.append(sym)
@@ -258,6 +309,102 @@ def main():
             state["done_days"].append(today.date().isoformat())
             state.setdefault("orders", {})[today.date().isoformat()] = sent
             state["pots"] = {k: round(v, 4) for k, v in pots.items()}
+            state.setdefault("spent", {})[today.date().isoformat()] = round(bought, 2)      # dollars bought today; the buy-more steps add to it
+            json.dump(state, open(STATE, "w"), indent=1)
+
+
+def topup(args, state, data, trade, account, symbols, others, slots, today, now_et, in_session):
+    """One look during the session: buy one more step if a security name the morning could not buy is under its line now."""
+    key, rate = today.date().isoformat(), state["yen_per_dollar"]
+    if key not in state["done_days"]:
+        print(f"{key}: the morning order has not gone out today, and a step only follows it. Nothing is sent.")
+        return
+    if args.live and not in_session and not args.anytime:
+        print(f"It is {now_et:%Y-%m-%d %H:%M} in New York: outside the regular session, so nothing is sent.")
+        return
+    steps, orders_today = state.setdefault("steps", {}).setdefault(key, []), state.setdefault("orders", {}).setdefault(key, [])
+    price, traded_days = latest_prices(data, symbols)
+    if args.live and today.date() not in traded_days:
+        print(f"No trades today ({today.date()}): the market looks closed, so nothing is sent.")
+        return
+    spent = state.get("spent", {}).get(key)
+    if spent is None:                                            # a morning from before this was recorded: price its buys now
+        names = sorted({o["symbol"] for o in orders_today if o["side"] == "BUY"})
+        px = latest_prices(data, names)[0] if names else pd.Series(dtype=float)
+        spent = float(sum(o["qty"] * px.get(o["symbol"], 0.0) for o in orders_today if o["side"] == "BUY"))
+    cap, step = DAILY_CAP_YEN / rate, STEP_YEN / rate
+    print(f"{key} {now_et:%H:%M} New York   bought today ${spent:.2f} (about {spent * rate:,.0f} yen) in {len(orders_today)} orders, {len(steps)} steps so far"
+          f"   cap ${cap:.2f} ({DAILY_CAP_YEN:,} yen)   one step ${step:.2f} ({STEP_YEN:,} yen)")
+    if steps and (now_et.hour * 60 + now_et.minute) - (int(steps[-1]["at"][:2]) * 60 + int(steps[-1]["at"][3:])) < STEP_GAP_MIN:
+        print(f"  no step: the last one went out at {steps[-1]['at']}, less than {STEP_GAP_MIN} minutes ago.")
+        return
+    left = CFG["max_orders"] - len(orders_today)
+    if left < 1:
+        print(f"  no step: {len(orders_today)} orders have gone out today, the most allowed in a day.")
+        return
+
+    bars = fresh_bars(data, symbols)
+    for f in bars:
+        if bars[f].index[-1] < today:
+            bars[f].loc[today] = np.nan
+    panels = build_panels(symbols, bars=bars)
+    cur = {c["currency"]: c for c in trade.account_v2.get_account_balance(account).json().get("account_currency_assets", [])}
+    cash = float(cur.get("USD", {}).get("cash_balance", 0)) + float(cur.get("JPY", {}).get("cash_balance", 0)) / rate
+    positions = trade.account_v2.get_account_position(account).json() or []
+    shares = pd.Series(0.0, index=symbols)
+    for pos in positions:
+        if pos.get("symbol") in shares.index:
+            shares[pos["symbol"]] = float(pos.get("quantity", pos.get("qty", 0)) or 0)
+    held = sum(float(pos.get("market_value") or 0) for pos in positions)
+    plain_daily = min((cash + held) / state["days"], DAILY_CAP_YEN / 2 / rate)
+    pots = settle_pots(state.get("pots"), slots, cash)
+    days_left = state["days"] - len(state["done_days"]) + 1      # today is already counted as done
+    price = price.reindex(symbols)
+
+    blocked = panels["above_band"].loc[today].fillna(False) | (panels["jump"].loc[today] >= CFG["jump"])
+    now = at_price(panels, bars["close"], today, price)
+    under = [s for s in symbols if blocked[s] and not now["above_band"].loc[today, s] and now["jump"].loc[today, s] < CFG["jump"]]
+    print(f"  blocked this morning: {int(blocked.sum())} of {len(symbols)}; of those, under the +1 sigma line of the 20-day bands now: {', '.join(under) or 'none'}")
+    room = min(step, cap - spent, pots["security"])
+    if room < CFG["min_order"]:
+        print("  no step: " + ("the day is at its cap." if cap - spent < CFG["min_order"] else "the security pot is empty."))
+        return
+    bought = {}                                                  # dollars by name today, at the price of the moment
+    for o in orders_today:
+        if o["side"] == "BUY" and o["symbol"] in price.index:
+            bought[o["symbol"]] = bought.get(o["symbol"], 0.0) + o["qty"] * price[o["symbol"]]
+    limit = day_limits(others, spent, bought, CAP_OTHER)       # a name outside the core stays within a third of the day
+    buys = step_orders(today, pots["security"], shares, days_left, plain_daily * SECURITY_SHARE, panels, bars["close"], price, others, room, min(STEP_NAMES, left), limit)
+    if not buys:
+        print("  no step: " + ("the rules would not buy those names now (too rich, not among the names they pick, or already a third of today's buying)." if under
+                               else "nothing the morning could not buy is under its line now."))
+        return
+    total, sent, failed = 0.0, [], []
+    for sym, amount in sorted(buys.items(), key=lambda kv: -kv[1]):
+        qty = round(amount / price[sym], 5)
+        print(f"  BUY {sym}  ${amount:.2f}  ~{qty} shares at about ${price[sym]:.2f}   [buy-more step {len(steps) + 1}]")
+        if args.live and qty > 0:
+            order = {"client_order_id": uuid.uuid4().hex, "symbol": sym, "instrument_type": "EQUITY", "market": "US", "side": "BUY",
+                     "order_type": "MARKET", "entrust_type": "QTY", "quantity": f"{qty:.5f}", "time_in_force": "DAY",
+                     "support_trading_session": "N", "account_tax_type": "SPECIFIC"}
+            try:
+                resp = trade.order_v3.place_order(account, [order])
+                print("    sent:", resp.status_code, json.dumps(resp.json(), ensure_ascii=False)[:200])
+                sent.append({"symbol": sym, "side": "BUY", "qty": qty, "client_order_id": order["client_order_id"]})
+                total += qty * price[sym]
+            except Exception as err:                              # one refusal must not stop the other orders
+                print("    REFUSED:", str(err).split("RequestID")[0][:240])
+                failed.append(sym)
+    after = spent + (total if args.live else sum(buys.values()))
+    print(f"  step of ${sum(buys.values()):.2f}: the day would stand at ${after:.2f} (about {after * rate:,.0f} yen)" + ("" if args.live else "   [dry run: nothing sent]"))
+    if args.live:
+        print(f"  sent {len(sent)}, refused {len(failed)}" + (f" ({', '.join(failed)})" if failed else ""))
+        if sent:
+            pots["security"] -= total
+            steps.append({"at": f"{now_et:%H:%M}", "dollars": round(total, 2), "names": [o["symbol"] for o in sent]})
+            orders_today.extend(sent)
+            state["pots"] = {k: round(v, 4) for k, v in pots.items()}
+            state.setdefault("spent", {})[key] = round(spent + total, 2)
             json.dump(state, open(STATE, "w"), indent=1)
 
 

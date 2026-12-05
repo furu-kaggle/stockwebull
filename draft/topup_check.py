@@ -9,8 +9,9 @@ at the price of that moment, buy one more step, up to the daily cap.
   under      the price of that moment is at or below the +1 sigma line drawn with it as today's close (as a live
              chart draws it), and is less than 15% above the close five sessions back
   step       a check that finds a name the morning could not buy, and that the rules would buy now, buys STEP of
-             the plain daily amount in those names (in the rules' proportions); the whole day stays within twice
-             the plain daily amount, as the daily cap of 9,000 yen is twice 4,300
+             the plain daily amount in those names (plan_live.step_orders, the function the live plan uses: at
+             most three names, in the rules' proportions); the whole day stays within twice the plain daily
+             amount, as the daily cap of 9,000 yen is twice 4,300
 
 Part 1 counts how often a blocked name comes back under its line during the day and what that price was worth
 against the next morning's open (where the once-a-day rule buys, if the close stayed under the line).
@@ -45,23 +46,14 @@ def hourly(data, symbols):
     return out
 
 
-def at_check(panels, close, day, price):
-    """The tables `decide` reads, as they would stand if `price` were today's close."""
-    i = close.index.get_loc(day)
-    past = close.iloc[i - 19:i]                                # the 19 closes before today
-    mean = (past.sum() + price) / 20
-    sd = np.sqrt(((past ** 2).sum() + price ** 2) / 20 - mean ** 2)
-    row = lambda v: pd.DataFrame([v], index=[day])
-    one = {k: panels[k].loc[[day]] for k in ("rank", "z50", "earnings", "quality")}
-    above = (price > mean + sd) | price.isna()
-    return dict(one, above_band=row(above), jump=row(price / close.iloc[i - 5] - 1), prev_close=row(price))
+at_check = pl.at_price                                         # the tables `decide` reads, as if the price of the check were today's close
 
 
 def plan(panels, close, checks, core, others, start, days, cfg, steps):
     """One plan of `days` sessions; with `steps`, the five checks may add to the day. Returns end value and counts."""
     idx, symbols = close.index, list(close.columns)
     shares, cash, plain = pd.Series(0.0, index=symbols), CAPITAL, CAPITAL / days
-    n_steps, step_days, spent_steps = 0, 0, 0.0
+    n_steps, step_days, spent_steps, half = 0, 0, 0.0, np.nan
 
     def buy(sym, dollars, price):
         nonlocal cash
@@ -72,8 +64,7 @@ def plan(panels, close, checks, core, others, start, days, cfg, steps):
 
     for k in range(days):
         day = idx[start + k]
-        blocked = panels["above_band"].loc[day].fillna(False) | (panels["jump"].loc[day] >= cfg["jump"])
-        today = 0.0
+        today, by_name = 0.0, {}
         for sym, amount in decide(day, cash, shares, days - k, plain, panels, core, others, cfg).items():
             px = panels["open"].loc[day, sym]
             if np.isnan(px):
@@ -81,10 +72,13 @@ def plan(panels, close, checks, core, others, start, days, cfg, steps):
             if amount > 0:
                 buy(sym, amount, px)
                 today += amount
+                by_name[sym] = amount
             else:
                 qty = min(-amount / px, shares[sym])
                 shares[sym] -= qty
                 cash += qty * px * (1 - SLIP)
+        if k == days // 2:
+            half = 1 - cash / CAPITAL                             # how much had been spent before this day's steps
         if not steps or day not in checks.index.get_level_values(0):
             continue
         stepped = False
@@ -93,20 +87,20 @@ def plan(panels, close, checks, core, others, start, days, cfg, steps):
             room = min(2 * plain - today, STEP * plain, cash)
             if room < cfg["min_order"]:
                 break
-            info = {}
-            orders = decide(day, cash, shares, days - k, plain, at_check(panels, close, day, price), core, others, cfg, info)
-            new = {s: v for s, v in orders.items() if v > 0 and blocked[s]}      # names the morning could not buy
-            if "fallback" in info or not new:
+            limit = pl.day_limits(others, today, by_name, cfg["cap_other"])        # one name outside the core within its share of the day
+            buys = pl.step_orders(day, cash, shares, days - k, plain, panels, close, price, others, room, limit=limit)      # the live function
+            if not buys:
                 continue
-            for sym, amount in new.items():
-                buy(sym, room * amount / sum(new.values()), price[sym])
-            today += room
-            spent_steps += room
+            for sym, amount in buys.items():
+                buy(sym, amount, price[sym])
+                by_name[sym] = by_name.get(sym, 0.0) + amount
+            today += sum(buys.values())
+            spent_steps += sum(buys.values())
             n_steps += 1
             stepped = True
         step_days += stepped
     end = idx[start + days - 1]
-    return dict(end=(cash + (shares * close.loc[end]).sum()) / CAPITAL, cash=cash / CAPITAL, steps=n_steps, step_days=step_days, by_steps=spent_steps / CAPITAL)
+    return dict(end=(cash + (shares * close.loc[end]).sum()) / CAPITAL, cash=cash / CAPITAL, steps=n_steps, step_days=step_days, by_steps=spent_steps / CAPITAL, half=half)
 
 
 def main():
@@ -155,6 +149,28 @@ def main():
     core = hit[hit.name.isin(pl.CORE)]
     print(f"  the two core names: blocked {int(t.name.isin(pl.CORE).sum())} name-days, back under the line on {len(core)}")
 
+    # Part 3 (speed): on a morning when nothing in security can be bought, how often does a check find something?
+    zero, rows = pd.Series(0.0, index=symbols), []
+    for d in days:
+        info = {}
+        decide(d, CAPITAL, zero, 10, CAPITAL / 23, panels, pl.CORE, others, pl.LIVE, info)
+        blocked = panels["above_band"].loc[d].fillna(False) | (panels["jump"].loc[d] >= CFG["jump"])
+        hits, core_hits = 0, 0
+        for at in CHECKS:
+            now = {}
+            orders = decide(d, CAPITAL, zero, 10, CAPITAL / 23, at_check(panels, close, d, checks.loc[(d, at)]), pl.CORE, others, pl.LIVE, now)
+            new = [s for s, v in orders.items() if v > 0 and blocked[s]] if "fallback" not in now else []
+            hits += bool(new)
+            core_hits += any(s in pl.CORE for s in new)
+        rows.append(dict(day=d, nothing="fallback" in info, hits=hits, core_hits=core_hits, blocked=int(blocked.sum())))
+    m = pd.DataFrame(rows)
+    none, some = m[m.nothing], m[~m.nothing]
+    print(f"\nPart 3. mornings with nothing to buy in security: {len(none)} of {len(m)} sessions ({len(none) / len(m) * 100:.0f}%)")
+    if len(none):
+        print(f"  of those, a check found a name to buy on {int((none.hits > 0).sum())} ({np.mean(none.hits > 0) * 100:.0f}%); checks that did, on those days: {none.hits[none.hits > 0].mean():.1f} of {len(CHECKS)}")
+    print(f"  other mornings: {len(some)}; a check found a name the morning could not buy on {int((some.hits > 0).sum())} ({np.mean(some.hits > 0) * 100:.0f}%)")
+    print(f"  all sessions with at least one step: {int((m.hits > 0).sum())} ({np.mean(m.hits > 0) * 100:.0f}%); with a core name among them: {int((m.core_hits > 0).sum())}")
+
     # Part 2: past plans with and without the steps.
     first = close.index.get_loc(days[0])
     for length in (23, 10):
@@ -167,6 +183,10 @@ def main():
         print(f"  with steps : value at the end {(b.end.median() - 1) * 100:+.2f}% (worst {(b.end.min() - 1) * 100:+.2f}%)   cash left unspent {b.cash.median() * 100:.0f}% (most {b.cash.max() * 100:.0f}%)"
               f"   steps a plan {b.steps.median():.0f} (most {b.steps.max()}), on {b.step_days.median():.0f} days, {b.by_steps.median() * 100:.0f}% of the money")
         print(f"  with steps minus once a day: median {d.median():+.2f} points, from {d.min():+.2f} to {d.max():+.2f}, better in {np.mean(d > 0) * 100:.0f}% of plans")
+        slow = a.cash > 0.01                                     # plans the once-a-day rule could not finish
+        print(f"  speed: spent by the middle of the plan, once a day {a.half.median() * 100:.0f}%, with steps {b.half.median() * 100:.0f}%;"
+              f" plans that ended with more than 1% unspent: {int(slow.sum())} once a day (on average {a.cash[slow].mean() * 100:.1f}% left), {int((b.cash > 0.01).sum())} with steps"
+              f" (those same plans: {b.cash[slow].mean() * 100:.1f}% left)")
 
 
 if __name__ == "__main__":
