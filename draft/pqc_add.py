@@ -4,7 +4,9 @@ The balance sheets are in pqc_value.py (cache/pqc_candidates.json); this prints 
 
   expectation  P/S against the name's own two years (rank), the close against the +1 sigma band, the 5- and 20-day
                moves, the distance from the 300-day high, the price over the last four quarters' earnings per share
-               (as Webull's forecast table reports them), and the next quarter's estimate against a year earlier
+               (Webull's forecast table gives earnings as reported, before adjustments, for both actuals and
+               estimates, so amortisation after an acquisition shrinks them: LSCC), and the next quarter's
+               estimate against a year earlier
   large orders dollars in large orders as a share of all dollars traded over the last five days (Webull's order-flow
                table gives five days at most), whether large orders bought more than they sold (lean), the same for
                small orders, and the median of the plan's 22 security names over the same days (from D1)
