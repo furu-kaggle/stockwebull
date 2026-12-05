@@ -114,6 +114,12 @@ summary { cursor: pointer; font-size: 13px; color: var(--accent) }
 .gap .num { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; text-align: right }
 .gap .num small { display: block; font-weight: 400; color: var(--muted); font-size: 12px }
 @media (max-width: 640px) { .gap { grid-template-columns: minmax(0, 1fr) 6.5em } .gap .what { grid-column: 1 / -1 } }
+.gaps.wide .gap { grid-template-columns: minmax(0, 15em) minmax(0, 1fr) 9em }
+@media (max-width: 640px) { .gaps.wide .gap { grid-template-columns: minmax(0, 1fr) 9em } }
+.meter.fact span { background: var(--fg); opacity: .62 }
+.meter.range span { margin-left: calc(var(--lo) * 1%); width: max(3px, calc((var(--hi) - var(--lo)) * 1%)) }
+.verdict { font-size: 16px; font-weight: 700; margin: 16px 0 6px; max-width: 40em }
+.facts td:first-child { min-width: 9em }
 .edge { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 14px; margin: 26px 0 10px; max-width: none }
 .edge::before, .edge::after { content: ""; flex: 1; border-top: 1px solid var(--muted) }
 .fermi { border: 1.5px dashed var(--muted); border-radius: 10px; padding: 4px 20px 16px; background: var(--surface) }
@@ -151,6 +157,7 @@ dd { margin: 0 }
       <li><b>進んでいるのは暗号化（鍵交換）で、署名・証明書はこれからです。</b>証明書の切り替えの節目が、2027年1〜6月に集まっています。</li>
       <li><b>ビットコインには期限がありません。</b>署名だけで守る仕組みで、いまは案を作る段階です。</li>
       <li><b>残り（白地）は大きいです。</b>公開サイトの耐量子の証明書はまだゼロで、証明書の半分超を移した企業は7%です。</li>
+      <li><b>サイバー株は、移行の売上では説明できない大きさで上がりました。</b>22銘柄の時価総額は3日で1,680億ドル増えました。移行から出てくる価値の概算は、その15〜30%です。</li>
     </ul>
   </section>
 
@@ -259,6 +266,58 @@ dd { margin: 0 }
   </section>
 
   <section>
+    <h2>サイバー株は割安か、割高か</h2>
+    <p class="sub">「移行の売上のうち、サイバー株がどれだけ取れるか」から見ます。対象は積み立ての22銘柄です。サイバーETF の CIBR は上位10銘柄のうち8つ、HACK は7つが、この22銘柄に入っています。</p>
+    <div class="scroll"><table class="facts">
+      <thead><tr><th>22銘柄の合計</th><th>12月1日</th><th>12月4日</th></tr></thead>
+      <tbody>
+        <tr><td>時価総額</td><td>1兆230億ドル</td><td>1兆1,910億ドル<small>3日で +1,680億ドル（+16.4%）</small></td></tr>
+        <tr><td>売上（直近4四半期）</td><td colspan="2">610億ドル<small>前の年より +20%。営業利益は62億ドル（売上の10%）で、22銘柄のうち8つは営業赤字</small></td></tr>
+        <tr><td>時価総額 ÷ 売上</td><td>16.8倍</td><td>19.5倍</td></tr>
+        <tr><td>割高の順位（真ん中の銘柄）</td><td>88</td><td>94<small>80以上が14銘柄、95以上が10銘柄</small></td></tr>
+        <tr><td>サイバーETF の値動き</td><td colspan="2">BUG +14.9%、HACK +12.2%、CIBR +10.0%</td></tr>
+      </tbody>
+    </table></div>
+    <ul style="margin-top: 12px">
+      <li><b>22銘柄の売上は、世界のセキュリティ支出の25%です。</b>610億ドル ÷ 2,440億ドル。</li>
+      <li><b>耐量子の市場調査が「主な会社」に挙げた32社のうち、22銘柄に入るのは Palo Alto Networks だけです</b>（MarketsandMarkets）。ほかは Thales、IBM、AWS、NXP、Rambus、DigiCert、Entrust、Keyfactor などです。</li>
+      <li><b>CIBR は11月30日の時点で、利益の33.6倍、売上の5.1倍です</b>（運用会社の公表値。Cisco や Broadcom も入るので、22銘柄より低く出ます）。</li>
+    </ul>
+    <p class="note">株価と決算は Webull の数字です。時価総額は終値 × 発行済みの株数で出しました。割高の順位は、売上の何倍で買われているかを、その銘柄自身の2年の中で順位にしたものです（100 がいちばん割高）。</p>
+    <p class="edge">ここまで事実</p>
+    <div class="fermi">
+      <p class="edge">ここからフェルミ推定</p>
+      <p>ここから下は、上の事実と「白地」の概算に、さらに仮定を掛けたものです。</p>
+      <div class="scroll"><table>
+        <thead><tr><th>問い</th><th>使った事実</th><th>置いた仮定</th><th>概算</th></tr></thead>
+        <tbody>
+          <tr><td>移行の売上の何%を取れるか</td><td data-l="使った事実">いまはセキュリティ支出の25%を取っている</td><td data-l="置いた仮定">移行でも同じ割合。幅は半分から倍</td><td data-l="概算">25%（12.5〜50%）。移行の総額に対しては8〜10%（4〜20%）</td></tr>
+          <tr><td>増える売上</td><td data-l="使った事実">いまの売上は610億ドル</td><td data-l="置いた仮定">移行で売上になる分は年60億〜120億ドル（「白地」の概算）</td><td data-l="概算">年15億〜30億ドル（7.5億〜60億）。いまの売上の +2.5〜5%</td></tr>
+          <tr><td>その価値（売上がその後も続く）</td><td data-l="使った事実">時価総額は売上の16.8倍（12月1日）</td><td data-l="置いた仮定">増える売上にも同じ倍率がつく</td><td data-l="概算">250億〜500億ドル（130億〜1,000億）</td></tr>
+          <tr><td>その価値（10年で終わる）</td><td data-l="使った事実">—</td><td data-l="置いた仮定">税引き後の利益率25%、割引率は年10%</td><td data-l="概算">23億〜46億ドル（12億〜92億）</td></tr>
+          <tr><td>上げ幅が意味する売上</td><td data-l="使った事実">3日で +1,680億ドル</td><td data-l="置いた仮定">16.8倍で割る</td><td data-l="概算">年100億ドル。移行で売上になる分の83〜167%</td></tr>
+          <tr><td>上げ幅が見合うために要る市場</td><td data-l="使った事実">—</td><td data-l="置いた仮定">取り分は25%のまま</td><td data-l="概算">売上になる分が年400億ドル。総額で1兆ドル超（概算の4〜5倍）</td></tr>
+        </tbody>
+      </table></div>
+      <h3 style="margin-top: 20px">増えた時価総額と、移行から出てくる価値</h3>
+      <div class="gaps wide">
+        <div class="gap"><div class="what"><b>3日で増えた時価総額</b><small>事実。12月1日 → 12月4日</small></div><div class="meter fact"><span style="--v: 100"></span></div><div class="num">1,680億ドル</div></div>
+        <div class="gap"><div class="what"><b>取り分が倍（50%）</b><small>売上がその後も続く場合</small></div><div class="meter range"><span style="--lo: 29.9; --hi: 59.9"></span></div><div class="num">500億〜1,000億<small>上げ幅の30〜60%</small></div></div>
+        <div class="gap"><div class="what"><b>取り分がいまと同じ（25%）</b><small>売上がその後も続く場合</small></div><div class="meter range"><span style="--lo: 15; --hi: 30"></span></div><div class="num">250億〜500億<small>上げ幅の15〜30%</small></div></div>
+        <div class="gap"><div class="what"><b>取り分が半分（12.5%）</b><small>売上がその後も続く場合</small></div><div class="meter range"><span style="--lo: 7.5; --hi: 15"></span></div><div class="num">130億〜250億<small>上げ幅の7〜15%</small></div></div>
+        <div class="gap"><div class="what"><b>移行が10年で終わる</b><small>取り分は半分から倍まで</small></div><div class="meter range"><span style="--lo: 0.7; --hi: 5.5"></span></div><div class="num">12億〜92億<small>上げ幅の1〜5%</small></div></div>
+      </div>
+      <p class="verdict">この見方では割高です。移行の売上から出てくる価値は、3日間の上げ幅の15〜30%にとどまります。</p>
+      <ul>
+        <li><b>公表された数字で確かめても同じ向きです。</b>調査会社の予測（2031年の市場は38億ドル）を22銘柄が全部取り、いまと同じ倍率がついたとしても、640億ドルです。</li>
+        <li><b>25%という取り分は多めの置き方です。</b>22銘柄の売上にはセキュリティ以外（配信、個人向けなど）も入っています。市場調査が挙げる主な会社は、22銘柄の外に多くあります。</li>
+        <li><b>上げ幅には、移行以外の理由も入っているはずです。</b>セキュリティ全体の需要が増えるという見方がその1つで、この概算には入れていません。</li>
+        <li><b>水準そのものも高いです（こちらは事実）。</b>22銘柄のうち14銘柄が、自分の2年の中で割高な側の2割に入っています。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
     <h2>言葉の説明</h2>
     <dl>
       <dt>暗号化（鍵交換）</dt><dd>通信の中身を隠すための鍵を決める手順です。いま盗んでおいて後で解読する、という攻撃があるので、先に移行が進みました。</dd>
@@ -284,6 +343,7 @@ dd { margin: 0 }
     <ul>
       <li>政府の期限が2030〜2035年のままなので、移行の作業は数年続く見込みです。</li>
       <li>積み立ての銘柄でこの図に出てくるのは Cloudflare（NET）だけです。耐量子の部品や候補の銘柄は「耐量子暗号の候補銘柄」のページにあります。</li>
+      <li>22銘柄は12月4日の時点で、全部が買い止めです（終値がボリンジャーバンド（20日）の +1σ を上回る）。上の概算の「割高」と同じ向きです。</li>
       <li>買い止めと売りの判定は変えていません。これまでどおり、割高さとボリンジャーバンドで決めます。</li>
     </ul>
   </section>
@@ -317,6 +377,8 @@ dd { margin: 0 }
       <li><a href="https://www.gartner.com/en/newsroom/press-releases/2026-07-27-gartner-forecasts-worldwide-it-spending-to-grow-14-point-2-percent-in-2026-totaling-6-point-37-trillion">Gartner Forecasts Worldwide IT Spending to Grow 14.2% in 2026, Totaling $6.37 Trillion</a>（Gartner、2026/7/27）</li>
       <li><a href="https://www.gartner.com/en/documents/7408930">Forecast: Information Security, Worldwide（2026年は2,440億ドル）</a>（Gartner）</li>
       <li><a href="https://federalnewsnetwork.com/budget/2026/04/white-house-asks-for-record-75-7b-for-civilian-agency-it">White House asks for record $75.7B for civilian agency IT</a>（Federal News Network、2026年4月）</li>
+      <li><a href="https://www.ftportfolios.com/retail/etf/etfsummary.aspx?Ticker=CIBR">First Trust NASDAQ Cybersecurity ETF (CIBR)</a>（First Trust、純資産と上位銘柄は12/4、倍率は11/30）</li>
+      <li><a href="https://amplifyetfs.com/hack/">Amplify Cybersecurity ETF (HACK)</a>（Amplify、12/4）</li>
       <li><a href="https://www.pymnts.com/cybersecurity/2026/quantum-risk-puts-banks-payment-partners-under-scrutiny/">Quantum Risk Puts Banks' Payment Partners Under Scrutiny</a>（PYMNTS、2026/12/3）</li>
     </ul>
   </section>
