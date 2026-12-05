@@ -1141,10 +1141,20 @@ X の数え方は `draft/x_pqc_chain.py --routes`（基準は 11-01〜11-29。11
 
 **読み**
 
-- 5つ目の枠を「耐量子の部品」にして RMBS、STM、LSCC を回す案は、4つの軸で見ても変わらない。RMBS は貸借対照表と値段、STM は貸借対照表と回復、LSCC は成長と耐量子の時期。LSCC は今は決まりが止めるので、線の内側に戻るまで買わない。
+- 5つ目の枠を「耐量子の部品」にして RMBS、STM、LSCC を回す案は、4つの軸で見ても変わらない。RMBS は貸借対照表と値段、STM は貸借対照表と回復、LSCC は成長と耐量子の時期。LSCC は 5日で +39% なので、枠の決まり（5日で +15% 以上は待つ）が止める。
 - MCHP は借金と大口の売り、NXPI は順位と伸びの遅さで見送る。
 - 反対の見方：5社とも半導体の波に乗る株で、セキュリティの株とは別の理由で動く。12-04 のように AI の話で1日に 5〜8% 下げる。枠は全体の1割（残り 27.59ドル、1日 2.76ドル）なので影響は小さいが、「耐量子に賭けた」のではなく「半導体を1割足した」のが中身。
 - 出典の数字は、決算の発表（SEC）と Webull の数字で売上の伸びと利益率と終値を突き合わせて合っていた。見通しと予想（stockanalysis.com）は1つの出どころだけ。
+
+**重みを決めるための数字（12-05、ユーザー：「その3つで良さそう。次に weight をきめよう」）**：`draft/pqc_weights.py`
+
+- 値動き（250日の1日あたり／60日／最悪の1日／一番深い下げ）：RMBS 5.2%／5.6%／-21.3%／-61.1%、STM 4.1%／4.4%／-18.7%／-50.9%、LSCC 4.5%／6.0%／-11.4%／-40.1%。比べる相手：QLYS 3.9%、QQQ 1.5%、半導体の指数（SOXX）3.4%。
+- 連動（250日）：3つ同士は 0.68〜0.72、SOXX とは 0.81〜0.82、QQQ とは 0.72〜0.74、QLYS とは 0.04〜0.07。3つは「半導体」というほぼ1つの賭けで、今セキュリティの枠が買っている QLYS とは別に動く。
+- 値動きの逆の比で重みを付けると RMBS 29%、STM 37%、LSCC 34% で、ほぼ均等。
+- 過去2年（505通りの10日間、最後に買ってから60日後の価値）：順番に均等 +13.7%、5:3:2 +13.6%、4:4:2 +13.6%、RMBS と STM だけ +13.5%。悪い方の1割は -17〜-18% で同じ。重みの差は結果にほぼ出ない。この2年は半導体が強かった時期なので、+13% という水準そのものは当てにしない。
+- 待つ決まりに「線より上も待つ」を足すと、どの重みでも下がった（+12.0〜12.4%、お金の 4% が残る）。枠は今の決まり（5日で +15% 以上のときだけ待つ）のままにする。
+- 値段が動かなければ、LSCC は 12-10 まで待ち、12-11 から買える。順番を RMBS → STM → LSCC にすると、残り10日は RMBS 4回、STM 4回、LSCC 2回。
+- 案：枠は 27.59ドル（NOC・MCD・PEP の残りと同じ、1日 2.76ドル）、3つは順番に均等。セキュリティの枠は 201.11 → 173.52ドルになり、QLYS は1日 10.06 → 8.68ドル。月曜の合計は 19.72ドル（約 3,060円）、5件。
 
 出典：[Rambus 決算](https://www.sec.gov/Archives/edgar/data/0000917273/000119312526431918/rmbs-ex99_1.htm)、[Rambus 予想](https://stockanalysis.com/stocks/rmbs/forecast/)、[Lattice 決算](https://www.sec.gov/Archives/edgar/data/0000855658/000143774926034452/ex_1012509.htm)、[Lattice 予想](https://stockanalysis.com/stocks/lscc/forecast/)、[STM 決算](https://www.sec.gov/Archives/edgar/data/0000932787/000093278726000086/c3419c-q326earningspressre.htm)、[STM 予想](https://stockanalysis.com/stocks/stm/forecast/)、[NXP 決算](https://www.sec.gov/Archives/edgar/data/0001413447/000141344726000057/nxp3q26exhibit991.htm)、[NXP 予想](https://stockanalysis.com/stocks/nxpi/forecast/)、[Microchip 決算](https://www.sec.gov/Archives/edgar/data/0000827054/000082705426000061/exhibit991q2fy27.htm)、[Microchip 予想](https://stockanalysis.com/stocks/mchp/forecast/)、[Microchip の見通しの引き上げと分離](https://www.tradingview.com/news/marketbeat:68e068c24094b:0-microchip-technology-lifts-sales-outlook-eyes-ipo-for-data-center-unit/)、[12-04 の相場](https://www.stocktitan.net/articles/stock-market-today-live-december-4-2026)。
 
