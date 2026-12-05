@@ -10,7 +10,10 @@ move by the same percentage, which is cruder than any real week; the point is to
   down 5% once  every name loses 5% on the first day, then stands still
   down 10% once every name loses 10% on the first day, then stands still
 
-Usage: python draft/week_ahead.py [days]        days: how many sessions to look ahead (default 5)
+Usage: python draft/week_ahead.py [days] [--sale-first]
+  days          how many sessions to look ahead (default 5)
+  --sale-first  try the other way of settling a clash: when the spike rule sells a core name on a day the fallback
+                would buy it, the sale goes out and the fallback buys the other core name
 Writes cache/week_ahead.json.
 """
 import json
@@ -32,7 +35,7 @@ PATHS = {"flat": lambda k: 0.0, "up 1% a day": lambda k: 0.01, "down 1% a day": 
          "down 5% once": lambda k: -0.05 if k == 0 else 0.0, "down 10% once": lambda k: -0.10 if k == 0 else 0.0}
 
 
-def walk(path, bars, symbols, slot_names, state, cash, shares, look):
+def walk(path, bars, symbols, slot_names, state, cash, shares, look, sale_first=False):
     """Run the rules over `look` sessions; the close of session k is the close before it times 1 + path(k)."""
     others, slots = [s for s in symbols if s not in pl.CORE], list(pl.SLOTS)
     cfg = dict(CFG, prefer=pl.PREFER, cap_other=pl.CAP_OTHER / pl.SECURITY_SHARE)
@@ -52,6 +55,19 @@ def walk(path, bars, symbols, slot_names, state, cash, shares, look):
         held = float((shares * prev.reindex(shares.index)).sum())
         plain_daily = min((sum(pots.values()) + held) / state["days"], pl.DAILY_CAP_YEN / 2 / state["yen_per_dollar"])
         orders = decide(day, pots["security"], shares.reindex(symbols).fillna(0.0), days_left, plain_daily * pl.SECURITY_SHARE, panels, pl.CORE, others, cfg)
+        # A core name the spike rule would sell today (rank, heat, no earnings, above its target weight): decide()
+        # lets the fallback buy overwrite that sale, so it is noted here.
+        rank = panels["rank"].loc[day]
+        value = (shares.reindex(symbols).fillna(0.0) * panels["prev_close"].loc[day])
+        spike = {s: round(float(value[s] - value.sum() * CFG["core_share"] / len(pl.CORE)), 2) for s in pl.CORE
+                 if rank[s] >= CFG["very_rich"] and panels["z50"].loc[day, s] >= CFG["heat"] and not panels["earnings"].loc[day, s]
+                 and value[s] - value.sum() * CFG["core_share"] / len(pl.CORE) >= CFG["min_order"]}
+        if sale_first:                                           # the sale goes out; the fallback buys the other core name instead
+            for name in [n for n in pl.CORE if n in spike and orders.get(n, 0) > 0]:
+                amount, orders[name] = orders[name], -spike[name]
+                other = [c for c in pl.CORE if c != name and c not in spike]
+                if other:
+                    orders[other[0]] = orders.get(other[0], 0.0) + amount
         pot_of = {}
         for s in slots:
             if s in pl.HOLD:
@@ -69,12 +85,6 @@ def walk(path, bars, symbols, slot_names, state, cash, shares, look):
             orders[name] += dollars
         blocked = panels["above_band"].loc[day].fillna(False) | (panels["jump"].loc[day] >= CFG["jump"])
         rank = panels["rank"].loc[day]
-        # A core name the spike rule would sell today (rank, heat, no earnings, above its target weight): decide()
-        # lets the fallback buy overwrite that sale, so it is noted here.
-        value = (shares.reindex(symbols).fillna(0.0) * panels["prev_close"].loc[day])
-        spike = {s: round(float(value[s] - value.sum() * CFG["core_share"] / len(pl.CORE)), 2) for s in pl.CORE
-                 if rank[s] >= CFG["very_rich"] and panels["z50"].loc[day, s] >= CFG["heat"] and not panels["earnings"].loc[day, s]
-                 and value[s] - value.sum() * CFG["core_share"] / len(pl.CORE) >= CFG["min_order"]}
         for name, dollars in orders.items():                     # filled at the close before, as if the open stood still
             pots[pot_of.get(name, "security")] -= dollars
             shares[name] = shares.get(name, 0.0) + dollars / prev[name]
@@ -99,7 +109,9 @@ def walk(path, bars, symbols, slot_names, state, cash, shares, look):
 
 
 def main():
-    look = int(sys.argv[1]) if len(sys.argv) > 1 else 5
+    sale_first = "--sale-first" in sys.argv
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    look = int(args[0]) if args else 5
     state = json.load(open(pl.STATE))
     client = make_client()
     data, trade = DataClient(client), TradeClient(client)
@@ -119,7 +131,7 @@ def main():
     gap = pd.DataFrame({"over band %": (close.iloc[-1] / band.iloc[-1] - 1) * 100, "5d move %": (close.iloc[-1] / close.iloc[-6] - 1) * 100}).sort_values("over band %")
     out = dict(as_of=str(bars["close"].dropna(how="all").index[-1].date()), cash=round(cash, 2), rate=state["yen_per_dollar"],
                gap={n: {k: round(float(v), 1) for k, v in row.items()} for n, row in gap.iterrows()},
-               paths={name: walk(path, bars, symbols, slot_names, state, cash, shares, look) for name, path in PATHS.items()})
+               paths={name: walk(path, bars, symbols, slot_names, state, cash, shares, look, sale_first) for name, path in PATHS.items()})
     os.makedirs(os.path.join(HERE, "cache"), exist_ok=True)
     json.dump(out, open(os.path.join(HERE, "cache", "week_ahead.json"), "w"), ensure_ascii=False, indent=1)
     print(f"prices as of {out['as_of']}   cash ${cash:.2f}   {look} sessions ahead")
@@ -131,7 +143,7 @@ def main():
             core = "  ".join(f"{s} rank {c['rank']:.0f}{' blocked' if c['blocked'] else ''}" for s, c in d["core"].items())
             print(f"  {d['day']}  ${d['total']:6.2f}  blocked {d['blocked']:2d} of {len(symbols)}  [{core}]  " + ", ".join(f"{n} {v:.2f}" for n, v in d["orders"].items())
                   + (f"   waiting: {', '.join(d['waiting'])}" if d["waiting"] else "") + (f"   rules alone {d['alone']:.2f}" if d["raised"] else "")
-                  + (f"   SPIKE RULE WOULD SELL {d['spike']}" if d["spike"] else ""))
+                  + (f"   spike rule on {d['spike']}" if d["spike"] else ""))
         print("  by name:", ", ".join(f"{n} {v:.2f}" for n, v in w["spent"].items()))
         print("  pots left:", ", ".join(f"{k} {v:.2f}" for k, v in w["pots"].items()))
         top = list(w["holdings"].items())[:4]
