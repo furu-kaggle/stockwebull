@@ -1,0 +1,355 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>重みの全体像</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<style>
+/* Layout: one reading column. Every figure is built from blocks or bars whose size is the money itself:
+   area for shares of the plan, length for dollars, always on one scale inside a figure. Color names the pot. */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --ink: #17212b; --muted: #596574; --rule: #dde3ea; --faint: #edf1f5;
+  --c-security: #257de0; --c-security-soft: #84b9f3; --c-noc: #f47230; --c-mcd: #00b894; --c-pep: #f2a600;
+  --c-quantum: #ee7fac; --c-pqc: #008a17; --c-cash: #a9b3bf;
+  --font-display: "Zen Kaku Gothic New", "Noto Sans JP", system-ui, sans-serif;
+  --font-body: "Noto Sans JP", system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151c; --surface: #17202a; --ink: #e7ecf1; --muted: #9aa6b4; --rule: #2a3643; --faint: #1e2833;
+    --c-security: #338ced; --c-security-soft: #1757ac; --c-noc: #e76624; --c-mcd: #00a888; --c-pep: #d28e05;
+    --c-quantum: #e24d8b; --c-pqc: #0aac23; --c-cash: #56636f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151c; --surface: #17202a; --ink: #e7ecf1; --muted: #9aa6b4; --rule: #2a3643; --faint: #1e2833;
+  --c-security: #338ced; --c-security-soft: #1757ac; --c-noc: #e76624; --c-mcd: #00a888; --c-pep: #d28e05;
+  --c-quantum: #e24d8b; --c-pqc: #0aac23; --c-cash: #56636f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.75; font-feature-settings: "palt"; }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 40px; }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: clamp(28px, 7vw, 40px); font-weight: 900; letter-spacing: 0.01em; }
+h2 { font-size: 20px; font-weight: 700; }
+p { margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.lede { color: var(--muted); max-width: 34em; }
+.head { display: flex; flex-direction: column; gap: 12px; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--muted); }
+.facts b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.say { max-width: 36em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+figcaption { font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--muted); }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; background: var(--pot); flex: none; }
+.sw.soft { background: var(--pot-soft, var(--pot)); }
+.sw.ghost { background: color-mix(in oklab, var(--pot) 14%, var(--surface)); box-shadow: inset 0 0 0 1.5px var(--pot); }
+.sw.stripe { background: repeating-linear-gradient(135deg, var(--pot) 0 3px, color-mix(in oklab, var(--pot) 30%, var(--surface)) 3px 6px); }
+[data-pot="security"] { --pot: var(--c-security); --pot-soft: var(--c-security-soft); }
+[data-pot="NOC"] { --pot: var(--c-noc); }
+[data-pot="MCD"] { --pot: var(--c-mcd); }
+[data-pot="PEP"] { --pot: var(--c-pep); }
+[data-pot="quantum"] { --pot: var(--c-quantum); }
+[data-pot="pqc"] { --pot: var(--c-pqc); }
+[data-pot="cash"] { --pot: var(--c-cash); }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; line-height: 1; padding: 4px 7px; border-radius: 999px; border: 1.5px solid var(--ink); letter-spacing: 0.04em; white-space: nowrap; }
+.tag.fill { background: var(--ink); color: var(--surface); }
+.tag.quiet { border-color: var(--muted); color: var(--muted); font-weight: 500; }
+
+/* three steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; counter-reset: step; }
+.steps li { counter-increment: step; border-top: 2px solid var(--ink); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.steps li::before { content: counter(step); font-family: var(--font-display); font-weight: 900; font-size: 22px; line-height: 1; }
+.steps b { font-size: 15px; }
+.steps span { font-size: 13px; color: var(--muted); line-height: 1.65; }
+@media (max-width: 560px) { .steps { grid-template-columns: 1fr; } .steps li { display: grid; grid-template-columns: 28px 1fr; column-gap: 8px; } .steps li::before { grid-row: span 2; } }
+
+/* figure 1: the shape, area = share */
+.shape { display: flex; flex-direction: column; gap: 2px; }
+.shape-row { display: grid; grid-template-columns: 14px minmax(98px, 0.32fr) 1fr; gap: 2px; }
+.shape-bar { background: var(--pot); }
+.shape-row:first-child .shape-bar { border-radius: 4px 4px 0 0; }
+.shape-row:last-child .shape-bar { border-radius: 0 0 4px 4px; }
+.shape-pot, .shape-name { padding: 6px 10px; display: flex; flex-direction: column; justify-content: center; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.shape-pot { background: color-mix(in oklab, var(--pot) 42%, var(--surface)); }
+.shape-pot b { font-size: 13px; }
+.shape-pot .num { font-size: 19px; font-family: var(--font-display); font-weight: 900; line-height: 1.15; }
+.shape-names { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.shape-name { background: color-mix(in oklab, var(--pot) 14%, var(--surface)); border-radius: 0 6px 6px 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+.shape-name.core { background: color-mix(in oklab, var(--pot) 28%, var(--surface)); }
+.shape-name.hold { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--pot) 18%, var(--surface)) 0 6px, color-mix(in oklab, var(--pot) 6%, var(--surface)) 6px 12px); }
+.shape-name b { font-size: 13px; }
+.shape-name small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.shape-name .num { font-weight: 700; font-size: 14px; white-space: nowrap; }
+
+/* bars */
+.rows { display: flex; flex-direction: column; gap: 16px; }
+.state { display: flex; flex-direction: column; gap: 6px; }
+.state-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.state-head b { font-size: 15px; }
+.state-head .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.state-head .amt small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
+.track { display: flex; gap: 2px; height: 22px; }
+.seg { background: var(--pot); height: 100%; min-width: 3px; border-radius: 0; }
+.seg.soft { background: var(--pot-soft, var(--pot)); }
+.seg:first-child { border-radius: 4px 0 0 4px; } .seg:last-child { border-radius: 0 4px 4px 0; } .seg:only-child { border-radius: 4px; }
+.parts { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12.5px; }
+.parts span { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.note { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.state.is-now { outline: 1.5px solid var(--ink); outline-offset: 8px; border-radius: 4px; }
+
+/* figure 3: ordinary morning against the real one */
+.pair { display: grid; grid-template-columns: minmax(84px, auto) 1fr auto; gap: 8px 10px; align-items: center; }
+.pair-label { line-height: 1.3; min-width: 0; }
+.pair-label b { font-size: 14px; display: block; }
+.pair-label small { font-size: 11.5px; color: var(--muted); }
+.pair-bars { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.bar { height: 10px; border-radius: 0 4px 4px 0; background: var(--pot); min-width: 0; }
+.bar.ghost { background: color-mix(in oklab, var(--pot) 14%, var(--surface)); box-shadow: inset 0 0 0 1.5px var(--pot); }
+.bar.zero { width: 2px !important; background: var(--rule); box-shadow: none; }
+.pair-val { font-size: 12.5px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; line-height: 1.35; }
+.pair-val span { display: block; color: var(--muted); }
+.pair-val b { display: block; }
+.pair-sum { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: 10px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.pair-sum b { font-variant-numeric: tabular-nums; }
+
+/* figure 4: turns */
+.cal-scroll { overflow-x: auto; }
+.cal { display: grid; gap: 3px; align-items: center; min-width: 300px; }
+.cal .d { font-size: 11px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.cal .n { font-size: 13px; font-weight: 700; }
+.cal .c { height: 26px; border-radius: 4px; background: var(--faint); display: flex; align-items: center; justify-content: center; font-size: 10.5px; color: var(--muted); }
+.cal .c.on { background: var(--pot); }
+.cal .c.wait { background: repeating-linear-gradient(135deg, var(--faint) 0 4px, var(--rule) 4px 8px); }
+
+/* figure 5: now and the last day */
+.grow { display: grid; grid-template-columns: minmax(48px, auto) 1fr auto; gap: 7px 10px; align-items: center; }
+.grow b { font-size: 13.5px; }
+.grow .gbar { display: flex; gap: 2px; height: 14px; min-width: 0; }
+.grow .gbar i { display: block; height: 100%; background: var(--pot); }
+.grow .gbar i.soft { background: var(--pot-soft, var(--pot)); }
+.grow .gbar i.add { background: repeating-linear-gradient(135deg, var(--pot) 0 3px, color-mix(in oklab, var(--pot) 30%, var(--surface)) 3px 6px); border-radius: 0 4px 4px 0; }
+.grow .gbar i:first-child:last-child { border-radius: 0 4px 4px 0; }
+.grow .gval { font-size: 12.5px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.grow .gval small { color: var(--muted); }
+.big { display: flex; flex-wrap: wrap; gap: 6px 28px; }
+.big div { display: flex; flex-direction: column; line-height: 1.3; }
+.big .v { font-family: var(--font-display); font-weight: 900; font-size: 26px; font-variant-numeric: tabular-nums; }
+.big .v small { font-size: 14px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+.big .l { font-size: 12.5px; color: var(--muted); }
+
+details { border-top: 1px solid var(--rule); padding-top: 12px; }
+summary { cursor: pointer; font-weight: 700; }
+summary:focus-visible { outline: 2px solid var(--c-security); outline-offset: 3px; }
+details ul { margin: 10px 0 0; padding-left: 1.2em; font-size: 13.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+details code { font-size: 12.5px; }
+.foot { font-size: 12.5px; color: var(--muted); }
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--surface); font-size: 12px; line-height: 1.5; padding: 6px 9px; border-radius: 6px; max-width: 240px; font-variant-numeric: tabular-nums; }
+</style>
+
+<main class="wrap">
+  <header class="head">
+    <h1>重みの全体像</h1>
+    <p class="lede">積み立てのお金が、どの枠の、どの銘柄に、1日いくら行くか。決まりは3段で、上から順に決まります。</p>
+    <div class="facts" id="facts"></div>
+  </header>
+
+  <section>
+    <ol class="steps">
+      <li><b>枠に分ける</b><span>セキュリティに5割、ほかの5つの枠に1割ずつ。お金は枠ごとの財布に入れてあり、枠をまたいで動かない。</span></li>
+      <li><b>枠の中で銘柄を選ぶ</b><span>セキュリティは毎朝の決まりが選ぶ。ほかの枠は1銘柄か、順番に1日1つ。</span></li>
+      <li><b>1日の量を決める</b><span>枠の残り ÷ 残りの日数。割安なら2倍、買えるものが無ければ半分。</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>設計の形：ふつうの日の重み</h2>
+    <p class="say">高さがそのまま重みです。何も止まっていない日は、1日のお金がこの割合で分かれます。</p>
+    <figure>
+      <div class="shape" id="shape" role="img" aria-label="枠と銘柄の重み。セキュリティ5割、ほかの5つの枠が1割ずつ"></div>
+      <figcaption id="shape-cap"></figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>セキュリティの枠の4つの形</h2>
+    <p class="say">バーの長さがその日に使うドル、区切りが銘柄です。割高かどうかは、売上に対する株価が自分の過去2年の中でどの位置かで決めます。</p>
+    <figure>
+      <div class="key" data-pot="security"><span><i class="sw"></i>軸（QLYS・TENB）</span><span><i class="sw soft"></i>ほかのセキュリティ銘柄</span></div>
+      <div class="rows" id="states"></div>
+      <figcaption id="states-cap"></figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 id="day-title">1日分：ふつうの日と、次の朝</h2>
+    <p class="say" id="day-say"></p>
+    <figure>
+      <div class="key" data-pot="security"><span><i class="sw ghost"></i>ふつうの日</span><span><i class="sw"></i><span id="day-key">次の朝</span></span></div>
+      <div class="pair" id="pair"></div>
+      <figcaption id="pair-cap"></figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>順番に買う枠：残りの日の割り振り</h2>
+    <p class="say">1日の額が小さい枠は分けずに、1日に1銘柄を順番に買います。5日で15%以上上がった銘柄は待ちになり、その番は次の銘柄に回ります。</p>
+    <figure id="turns"></figure>
+  </section>
+
+  <section>
+    <h2 id="ahead-title">このまま最終日まで行くと</h2>
+    <p class="say" id="ahead-say"></p>
+    <figure>
+      <div class="big" id="ahead-big"></div>
+      <div class="key" data-pot="security"><span><i class="sw"></i>今の持ち高</span><span><i class="sw stripe"></i>これから買う分</span><span data-pot="cash"><i class="sw"></i>使わずに残るお金</span></div>
+      <div class="grow" id="grow"></div>
+      <figcaption id="grow-cap"></figcaption>
+    </figure>
+  </section>
+
+  <details>
+    <summary>決まりの数字</summary>
+    <ul id="rules"></ul>
+  </details>
+  <p class="foot" id="foot"></p>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+const DATA = /*data*/{"as_of": "2026-12-04", "next_day": "2026-12-07", "day_no": 14, "days": 23, "days_left": 10, "rate": 155.0, "cash": 322.53, "holdings": 358.82, "plain_daily": 29.03, "cap_yen": 9000, "cfg": {"core_share": 0.8, "core_share_rich": 0.5, "max_others": 3, "cheap": 20, "rich": 80, "very_rich": 95, "jump": 0.15, "heat": 2.0, "min_order": 1.0, "max_orders": 10, "cap_other": 0.3333, "day_cap": 29.03, "prefer": ["GEN", "FTNT"], "core": ["QLYS", "TENB"]}, "design": [{"pot": "security", "label": "セキュリティ", "share": 0.5, "names": ["QLYS", "TENB"], "others": 20, "hold": false}, {"pot": "NOC", "label": "防衛", "share": 0.1, "names": ["NOC"], "hold": false}, {"pot": "MCD", "label": "外食", "share": 0.1, "names": ["MCD"], "hold": false}, {"pot": "PEP", "label": "飲料", "share": 0.1, "names": ["PEP"], "hold": false}, {"pot": "quantum", "label": "量子", "share": 0.1, "names": ["IONQ", "QNT", "RGTI", "INFQ"], "hold": true}, {"pot": "pqc", "label": "耐量子の部品", "share": 0.1, "names": ["RMBS", "STM", "LSCC"], "hold": false}], "pots": [{"pot": "security", "label": "セキュリティ", "cash": 173.53, "per_day": 17.35}, {"pot": "NOC", "label": "防衛", "cash": 27.59, "per_day": 2.76}, {"pot": "MCD", "label": "外食", "cash": 27.59, "per_day": 2.76}, {"pot": "PEP", "label": "飲料", "cash": 27.59, "per_day": 2.76}, {"pot": "quantum", "label": "量子", "cash": 38.63, "per_day": 3.86}, {"pot": "pqc", "label": "耐量子の部品", "cash": 27.59, "per_day": 2.76}], "states": [{"key": "cheap", "label": "軸が割安", "note": "軸の2つが自分の2年で下から2割以内。量を2倍にする（上限あり）", "total": 29.03, "parts": [{"name": "QLYS", "core": true, "dollars": 11.61}, {"name": "TENB", "core": true, "dollars": 11.61}, {"name": "GEN", "core": false, "dollars": 5.81}]}, {"key": "normal", "label": "ふつう", "note": "軸に8割、ほかの1銘柄に2割", "total": 17.35, "parts": [{"name": "QLYS", "core": true, "dollars": 6.94}, {"name": "TENB", "core": true, "dollars": 6.94}, {"name": "GEN", "core": false, "dollars": 3.47}]}, {"key": "rich", "label": "軸が割高", "note": "軸が上から2割以内。軸は半分に減らし、ほかの3銘柄に分ける", "total": 17.35, "parts": [{"name": "QLYS", "core": true, "dollars": 4.34}, {"name": "TENB", "core": true, "dollars": 4.34}, {"name": "GEN", "core": false, "dollars": 2.89}, {"name": "FTNT", "core": false, "dollars": 2.89}, {"name": "FFIV", "core": false, "dollars": 2.89}]}, {"key": "none", "label": "買えるものが無い", "note": "全部が線より上か急騰のあと。軸の1つを半分の量で買う", "total": 8.68, "parts": [{"name": "QLYS", "core": true, "dollars": 8.68}]}], "now_state": "none", "blocked": 22, "watched": 22, "rich": 14, "next": {"real": [{"pot": "security", "name": "QLYS", "dollars": 8.68}, {"pot": "NOC", "name": "NOC", "dollars": 2.76}, {"pot": "MCD", "name": "MCD", "dollars": 2.76}, {"pot": "PEP", "name": "PEP", "dollars": 2.76}, {"pot": "pqc", "name": "STM", "dollars": 2.76}], "ordinary": [{"pot": "security", "name": "QLYS", "dollars": 6.94}, {"pot": "security", "name": "TENB", "dollars": 6.94}, {"pot": "security", "name": "GEN", "dollars": 3.47}, {"pot": "NOC", "name": "NOC", "dollars": 2.76}, {"pot": "MCD", "name": "MCD", "dollars": 2.76}, {"pot": "PEP", "name": "PEP", "dollars": 2.76}, {"pot": "quantum", "name": "QNT", "dollars": 3.86}, {"pot": "pqc", "name": "STM", "dollars": 2.76}], "real_total": 19.72, "ordinary_total": 32.25}, "calendar": [{"pot": "quantum", "label": "量子", "names": ["IONQ", "QNT", "RGTI", "INFQ"], "hold": true, "per_day": 3.86, "days": [{"day": "12/07", "name": null, "waiting": ["IONQ", "QNT", "RGTI", "INFQ"]}, {"day": "12/08", "name": null, "waiting": ["IONQ", "QNT", "RGTI", "INFQ"]}, {"day": "12/09", "name": null, "waiting": ["QNT"]}, {"day": "12/10", "name": null, "waiting": ["QNT"]}, {"day": "12/11", "name": null, "waiting": []}, {"day": "12/14", "name": null, "waiting": []}, {"day": "12/15", "name": null, "waiting": []}, {"day": "12/16", "name": null, "waiting": []}, {"day": "12/17", "name": null, "waiting": []}, {"day": "12/18", "name": null, "waiting": []}]}, {"pot": "pqc", "label": "耐量子の部品", "names": ["RMBS", "STM", "LSCC"], "hold": false, "per_day": 2.76, "days": [{"day": "12/07", "name": "STM", "waiting": ["LSCC"]}, {"day": "12/08", "name": "RMBS", "waiting": ["LSCC"]}, {"day": "12/09", "name": "RMBS", "waiting": ["LSCC"]}, {"day": "12/10", "name": "STM", "waiting": ["LSCC"]}, {"day": "12/11", "name": "LSCC", "waiting": []}, {"day": "12/14", "name": "RMBS", "waiting": []}, {"day": "12/15", "name": "STM", "waiting": []}, {"day": "12/16", "name": "LSCC", "waiting": []}, {"day": "12/17", "name": "RMBS", "waiting": []}, {"day": "12/18", "name": "STM", "waiting": []}]}], "now": [{"name": "QLYS", "pot": "security", "core": true, "value": 84.31}, {"name": "TENB", "pot": "security", "core": true, "value": 74.18}, {"name": "GEN", "pot": "security", "core": false, "value": 56.21}, {"name": "NOC", "pot": "NOC", "core": false, "value": 14.24}, {"name": "MCD", "pot": "MCD", "core": false, "value": 14.15}, {"name": "PEP", "pot": "PEP", "core": false, "value": 13.5}, {"name": "FTNT", "pot": "security", "core": false, "value": 40.12}, {"name": "AXON", "pot": "security", "core": false, "value": 37.02}, {"name": "FFIV", "pot": "security", "core": false, "value": 21.79}, {"name": "IONQ", "pot": "quantum", "core": false, "value": 3.3}], "ahead": {"last_day": "12/18", "names": [{"name": "QLYS", "pot": "security", "core": true, "now": 84.31, "add": 141.44}, {"name": "TENB", "pot": "security", "core": true, "now": 74.18, "add": 0.0}, {"name": "GEN", "pot": "security", "core": false, "now": 56.21, "add": 0.0}, {"name": "NOC", "pot": "NOC", "core": false, "now": 14.24, "add": 27.59}, {"name": "MCD", "pot": "MCD", "core": false, "now": 14.15, "add": 27.59}, {"name": "PEP", "pot": "PEP", "core": false, "now": 13.5, "add": 27.59}, {"name": "FTNT", "pot": "security", "core": false, "now": 40.12, "add": 0.0}, {"name": "AXON", "pot": "security", "core": false, "now": 37.02, "add": 0.0}, {"name": "FFIV", "pot": "security", "core": false, "now": 21.79, "add": 0.0}, {"name": "STM", "pot": "pqc", "core": false, "now": 0.0, "add": 11.04}, {"name": "RMBS", "pot": "pqc", "core": false, "now": 0.0, "add": 11.04}, {"name": "LSCC", "pot": "pqc", "core": false, "now": 0.0, "add": 5.52}, {"name": "IONQ", "pot": "quantum", "core": false, "now": 3.3, "add": 0.0}], "cash": [{"pot": "security", "label": "セキュリティ", "left": 32.09}, {"pot": "NOC", "label": "防衛", "left": 0.0}, {"pot": "MCD", "label": "外食", "left": 0.0}, {"pot": "PEP", "label": "飲料", "left": 0.0}, {"pot": "quantum", "label": "量子", "left": 38.63}, {"pot": "pqc", "label": "耐量子の部品", "left": 0.0}]}}/*enddata*/;
+</script>
+<script>
+(function () {
+  const D = DATA;
+  if (!D) return;
+  const $ = (id) => document.getElementById(id);
+  const usd = (v) => "$" + v.toFixed(2);
+  const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
+  const md = (iso) => Number(iso.slice(5, 7)) + "/" + Number(iso.slice(8, 10));
+  const label = Object.fromEntries(D.pots.map((p) => [p.pot, p.label]));
+  const potOrder = D.design.map((p) => p.pot);
+  const total = D.cash + D.holdings;
+  const next = md(D.next_day);
+
+  $("facts").innerHTML = `<span>${md(D.as_of)} の終値</span><span>次は <b>${next}</b>（${D.day_no}日目／${D.days}日）</span><span>残りのお金 <b>${usd(D.cash)}</b></span><span>持ち高 <b>${usd(D.holdings)}</b></span>`;
+
+  // Figure 1: the shape. Row heights are the shares.
+  const H = 600, core = D.cfg.core_share;
+  $("shape").innerHTML = D.design.map((p) => {
+    const h = Math.round(H * p.share);
+    let names;
+    if (p.pot === "security") {
+      const each = p.share * core / p.names.length, other = p.share * (1 - core);
+      names = p.names.map((n) => `<div class="shape-name core" style="flex:${each * 100}"><div><b>${n}</b><small>軸</small></div><span class="num">${pct(each)}</span></div>`).join("")
+        + `<div class="shape-name" style="flex:${other * 100}"><div><b>ほかの${p.others}銘柄から1つ</b><small>${D.cfg.prefer.join("・")} を先に、次は割安な順</small></div><span class="num">${pct(other)}</span></div>`;
+    } else if (p.names.length > 1) {
+      const sub = `順番に1日1つ（各${pct(p.share / p.names.length, 1)}）` + (p.hold ? "。今はお休み中" : "");
+      names = `<div class="shape-name${p.hold ? " hold" : ""}" style="flex:1"><div><b>${p.names.join(" → ")}</b><small>${sub}</small></div></div>`;
+    } else {
+      names = `<div class="shape-name" style="flex:1"><div><b>${p.names[0]}</b><small>毎日</small></div><span class="num">${pct(p.share)}</span></div>`;
+    }
+    return `<div class="shape-row" data-pot="${p.pot}" style="min-height:${h}px"><i class="shape-bar"></i><div class="shape-pot"><b>${p.label}</b><span class="num">${pct(p.share)}</span></div><div class="shape-names">${names}</div></div>`;
+  }).join("");
+  $("shape-cap").textContent = `軸の2銘柄で全体の ${pct(D.design[0].share * core)}。順番の枠は、日を重ねると銘柄ごとに均等になる。斜線の枠は持ち主の判断で止めてあり、お金は枠に残る。`;
+
+  // Figure 2: the security pot on four mornings.
+  const base = D.pots.find((p) => p.pot === "security").per_day;
+  const most = Math.max(...D.states.map((s) => s.total));
+  const pace = { cheap: `2倍（1日の上限 ${usd(D.cfg.day_cap)} まで）`, normal: "残り ÷ 残りの日数", rich: "量は同じで、行き先を広げる", none: "半分" };
+  $("states").innerHTML = D.states.map((s) => {
+    const isNow = D.now_state === s.key;
+    const tags = (s.key === "normal" ? `<span class="tag fill">典型</span>` : "") + (isNow ? `<span class="tag">今</span>` : "");
+    const segs = s.parts.map((p) => `<div class="seg${p.core ? "" : " soft"}" style="width:${p.dollars / most * 100}%" data-tip="${p.name}　${usd(p.dollars)}（この日の ${pct(p.dollars / s.total)}）"></div>`).join("");
+    const parts = s.parts.map((p) => `<span><i class="sw${p.core ? "" : " soft"}"></i>${p.name} ${usd(p.dollars)}</span>`).join("");
+    return `<div class="state${isNow ? " is-now" : ""}" data-pot="security"><div class="state-head"><span><b>${s.label}</b> ${tags}</span><span class="amt">${usd(s.total)}<small>${pace[s.key]}</small></span></div>`
+      + `<div class="track" role="img" aria-label="${s.label}：${s.parts.map((p) => p.name + " " + usd(p.dollars)).join("、")}">${segs}</div><div class="parts">${parts}</div><p class="note">${s.note}</p></div>`;
+  }).join("");
+  $("states-cap").textContent = `枠の残り ${usd(D.pots[0].cash)}、残り${D.days_left}日（1日 ${usd(base)}）で、本番と同じ決まりに4通りの朝を入れた結果。ほかの銘柄の名前は例。今は見ている${D.watched}銘柄のうち${D.blocked}銘柄が「線より上」か「急騰のあと」で、${D.rich}銘柄が割高。`;
+
+  // Figure 3: an ordinary morning against the next one, name by name.
+  const key = (o) => o.pot + ":" + (o.pot === "security" ? o.name : "");
+  const rowsBy = new Map();
+  for (const [kind, list] of [["ordinary", D.next.ordinary], ["real", D.next.real]])
+    for (const o of list) {
+      const k = key(o);
+      if (!rowsBy.has(k)) rowsBy.set(k, { pot: o.pot, ordinary: 0, real: 0, names: {} });
+      rowsBy.get(k)[kind] += o.dollars;
+      rowsBy.get(k).names[kind] = o.name;
+    }
+  const pairRows = [...rowsBy.values()].sort((a, b) => potOrder.indexOf(a.pot) - potOrder.indexOf(b.pot));
+  const top = Math.max(...pairRows.map((r) => Math.max(r.ordinary, r.real)));
+  const held = D.design.filter((p) => p.hold).map((p) => p.label);
+  $("day-title").textContent = `1日分：ふつうの日と、${next} の予定`;
+  $("day-key").textContent = `${next} の予定`;
+  $("day-say").textContent = `ふつうの日なら ${usd(D.next.ordinary_total)} を${D.next.ordinary.length}銘柄に分けます。${next} の予定は ${usd(D.next.real_total)}（約${Math.round(D.next.real_total * D.rate).toLocaleString()}円）で、${D.next.real.length}銘柄です。`;
+  $("pair").innerHTML = pairRows.map((r) => {
+    const name = r.names.real || r.names.ordinary;
+    const sub = r.pot === "security" ? (D.cfg.core.includes(name) ? "セキュリティ・軸" : "セキュリティ・ほか") : label[r.pot];
+    const bar = (v, cls) => `<div class="bar ${cls}${v ? "" : " zero"}" style="width:${v / top * 100}%"></div>`;
+    return `<div class="pair-label" data-pot="${r.pot}"><b>${name}</b><small>${sub}</small></div>`
+      + `<div class="pair-bars" data-pot="${r.pot}" data-tip="${name}　ふつうの日 ${usd(r.ordinary)} ／ ${next} ${usd(r.real)}">${bar(r.ordinary, "ghost")}${bar(r.real, "")}</div>`
+      + `<div class="pair-val"><span>${usd(r.ordinary)}</span><b>${r.real ? usd(r.real) : "買わない"}</b></div>`;
+  }).join("") + `<div class="pair-sum"><span>合計</span><span>ふつうの日 <b>${usd(D.next.ordinary_total)}</b>　${next} <b>${usd(D.next.real_total)}</b></span></div>`;
+  $("pair-cap").textContent = `差の ${usd(D.next.ordinary_total - D.next.real_total)} は決まりが止めている分。セキュリティは全部の銘柄が待ちなので、軸の1つを半分の量で買う。`
+    + (held.length ? `${held.join("・")}の枠はお休み中。` : "") + `順番の枠は、その日の番の銘柄を載せた。1日の上限は ${D.cap_yen.toLocaleString()}円。`;
+
+  // Figure 4: the slots that take turns.
+  $("turns").innerHTML = D.calendar.map((c) => {
+    if (c.hold) {
+      const left = D.pots.find((p) => p.pot === c.pot).cash;
+      return `<div data-pot="${c.pot}"><div class="state-head"><span><b>${c.label}</b> <span class="tag quiet">お休み中</span></span><span class="amt">${usd(left)}<small>枠に残る</small></span></div><p class="note">${c.names.join(" → ")}。再開の合図があれば、残りの日数で割って使う。</p></div>`;
+    }
+    const count = Object.fromEntries(c.names.map((n) => [n, c.days.filter((d) => d.name === n).length]));
+    const cols = `grid-template-columns: 46px repeat(${c.days.length}, minmax(20px, 1fr))`;
+    const head = `<span class="d">${Number(D.next_day.slice(5, 7))}月</span>` + c.days.map((d) => `<span class="d">${Number(d.day.slice(3))}</span>`).join("");
+    const body = c.names.map((n) => `<span class="n">${n}</span>` + c.days.map((d) =>
+      d.name === n ? `<span class="c on" data-tip="${d.day}　${n} を ${usd(c.per_day)}"></span>` : d.waiting.includes(n) ? `<span class="c wait" data-tip="${d.day}　${n} は急騰のあとで待ち">待</span>` : `<span class="c"></span>`).join("")).join("");
+    return `<div data-pot="${c.pot}" style="display:flex;flex-direction:column;gap:10px"><div class="state-head"><span><b>${c.label}</b></span><span class="amt">${usd(c.per_day)}<small>1日</small></span></div>`
+      + `<div class="cal-scroll"><div class="cal" style="${cols}" role="img" aria-label="${c.label}の枠で、どの日にどの銘柄を買うか">${head}${body}</div></div>`
+      + `<div class="parts">${c.names.map((n) => `<span><i class="sw"></i>${n} ${count[n]}回 ${usd(count[n] * c.per_day)}</span>`).join("")}</div></div>`;
+  }).join("") + `<figcaption>値段が動かないとした場合。色の付いた日がその銘柄を買う日。斜線は待ちの日で、急騰から5日たつと外れる。</figcaption>`;
+
+  // Figure 5: now and the last day, if every morning looked like the next one.
+  const A = D.ahead, names = A.names.filter((n) => n.now + n.add > 0);
+  const longest = Math.max(...names.map((n) => n.now + n.add), ...A.cash.map((c) => c.left));
+  const q = names[0], share = (v) => v / total;
+  const left = A.cash.filter((c) => c.left >= 0.5);
+  const leftSum = left.reduce((s, c) => s + c.left, 0);
+  $("ahead-title").textContent = `このまま ${A.last_day} まで行くと`;
+  $("ahead-say").textContent = `${next} と同じ朝が最終日の ${A.last_day} まで続いた場合の見込みです。これから買う分は ${q.name} に集まり、全体に占める割合は ${pct(share(q.now))} から ${pct(share(q.now + q.add))} になります。`;
+  $("ahead-big").innerHTML = `<div><span class="v"><small>${pct(share(q.now))} →</small>${pct(share(q.now + q.add))}</span><span class="l">${q.name} が全体に占める割合</span></div>`
+    + `<div><span class="v">${usd(leftSum)}</span><span class="l">使わずに残るお金（${left.map((c) => c.label).join("・")}の枠）</span></div>`;
+  $("grow").innerHTML = names.map((n) => {
+    const soft = n.pot === "security" && !n.core ? " soft" : "";
+    return `<b data-pot="${n.pot}">${n.name}</b><div class="gbar" data-pot="${n.pot}" data-tip="${n.name}　今 ${usd(n.now)}、これから ${usd(n.add)}（${label[n.pot]}の枠）">`
+      + (n.now ? `<i class="${soft.trim()}" style="width:${n.now / longest * 100}%"></i>` : "") + (n.add ? `<i class="add" style="width:${n.add / longest * 100}%"></i>` : "") + `</div>`
+      + `<span class="gval">${n.add ? `<small>${usd(n.now)} →</small> ${usd(n.now + n.add)}` : usd(n.now)}</span>`;
+  }).join("") + left.map((c) => `<b>${c.label}の枠</b><div class="gbar" data-pot="cash" data-tip="${c.label}の枠に残るお金 ${usd(c.left)}"><i style="width:${c.left / longest * 100}%"></i></div><span class="gval">${usd(c.left)}</span>`).join("");
+  $("grow-cap").textContent = `値段は動かないとした見込みで、全体は ${usd(total)}。買えるものが無い朝は、軸のうち割高の順位が低いほうを半分の量で買う。今は2つとも順位が同じで、先に並んでいる ${q.name} になる。薄い青は軸でないセキュリティ銘柄。`;
+
+  const c = D.cfg;
+  $("rules").innerHTML = [
+    `割高の順位：売上に対する株価が、自分の過去2年の中で下から何%の位置か。${c.cheap}以下は割安（重み1.5倍）、${c.rich}以上は割高（0.5倍）、${c.very_rich}以上は買わない。`,
+    `待ち：終値が「20日の平均＋値動きの幅1つ分」の線より上か、5日で +${pct(c.jump)} 以上のとき。ほかの枠は急騰のときだけ待つ。`,
+    `セキュリティの中：ふつうは軸に ${pct(c.core_share)}、ほかの1銘柄に ${pct(1 - c.core_share)}。軸が割高なら軸は ${pct(c.core_share_rich)}、ほかは${c.max_others}銘柄まで。軸でない1銘柄は1日全体の ${pct(c.cap_other)} まで。`,
+    `ほかの銘柄の条件：売上が伸びていて、営業利益が黒字。${c.prefer.join("・")} を先に、次は割安な順。`,
+    `1日の量：枠の残り ÷ 残りの日数。軸が割安なら2倍、買えるものが無ければ半分。セキュリティは1日 ${usd(c.day_cap)} まで、全体は ${D.cap_yen.toLocaleString()}円まで。注文は ${usd(c.min_order)} 以上、1日${c.max_orders}件まで。`,
+    `売り：順位が${c.very_rich}以上で、50日の過熱が${c.heat}以上、決算の直後でないときだけ。目標の重みを超えた分を売る。`,
+    `見張り（小口の割合、X の投稿）は知らせるだけで、売買はしない。`,
+  ].map((t) => `<li>${t}</li>`).join("");
+  $("foot").innerHTML = `数字は <code>draft/weights_view.py</code> が本番の決まり（<code>plan_strategy.py</code>、<code>plan_live.py</code>）から出したもの。${md(D.as_of)} の終値、持ち高は直近の値段。`;
+
+  // One tooltip for every mark.
+  const tip = $("tip");
+  const show = (el, x, y) => {
+    tip.textContent = el.dataset.tip; tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(x + 12, innerWidth - r.width - 8)) + "px";
+    tip.style.top = Math.max(8, y - r.height - 10) + "px";
+  };
+  document.addEventListener("pointermove", (e) => { const el = e.target.closest("[data-tip]"); el ? show(el, e.clientX, e.clientY) : (tip.hidden = true); });
+  document.addEventListener("pointerdown", (e) => { const el = e.target.closest("[data-tip]"); el ? show(el, e.clientX, e.clientY) : (tip.hidden = true); });
+  document.addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+})();
+</script>

@@ -1154,7 +1154,7 @@ X の数え方は `draft/x_pqc_chain.py --routes`（基準は 11-01〜11-29。11
 - 過去2年（505通りの10日間、最後に買ってから60日後の価値）：順番に均等 +13.7%、5:3:2 +13.6%、4:4:2 +13.6%、RMBS と STM だけ +13.5%。悪い方の1割は -17〜-18% で同じ。重みの差は結果にほぼ出ない。この2年は半導体が強かった時期なので、+13% という水準そのものは当てにしない。
 - 待つ決まりに「線より上も待つ」を足すと、どの重みでも下がった（+12.0〜12.4%、お金の 4% が残る）。枠は今の決まり（5日で +15% 以上のときだけ待つ）のままにする。
 - 値段が動かなければ、LSCC は 12-10 まで待ち、12-11 から買える。順番を RMBS → STM → LSCC にすると、残り10日は RMBS 4回、STM 4回、LSCC 2回。
-- 案：枠は 27.59ドル（NOC・MCD・PEP の残りと同じ、1日 2.76ドル）、3つは順番に均等。セキュリティの枠は 201.11 → 173.52ドルになり、QLYS は1日 10.06 → 8.68ドル。月曜の合計は 19.72ドル（約 3,060円）、5件。
+- 決定（12-05、ユーザー：「わかりました」）：枠は 27.59ドル（NOC・MCD・PEP の残りと同じ、1日 2.76ドル）、3つは順番に均等。`plan_live.py` の `SLOTS` と `ROTATE` に `pqc` を足し、`plan_state.json` の枠のお金を手で移した。空回しで 12-07 は STM 2.76ドル。セキュリティの枠は 201.11 → 173.52ドルになり、QLYS は1日 10.06 → 8.68ドル。月曜の合計は 19.72ドル（約 3,060円）、5件。
 
 出典：[Rambus 決算](https://www.sec.gov/Archives/edgar/data/0000917273/000119312526431918/rmbs-ex99_1.htm)、[Rambus 予想](https://stockanalysis.com/stocks/rmbs/forecast/)、[Lattice 決算](https://www.sec.gov/Archives/edgar/data/0000855658/000143774926034452/ex_1012509.htm)、[Lattice 予想](https://stockanalysis.com/stocks/lscc/forecast/)、[STM 決算](https://www.sec.gov/Archives/edgar/data/0000932787/000093278726000086/c3419c-q326earningspressre.htm)、[STM 予想](https://stockanalysis.com/stocks/stm/forecast/)、[NXP 決算](https://www.sec.gov/Archives/edgar/data/0001413447/000141344726000057/nxp3q26exhibit991.htm)、[NXP 予想](https://stockanalysis.com/stocks/nxpi/forecast/)、[Microchip 決算](https://www.sec.gov/Archives/edgar/data/0000827054/000082705426000061/exhibit991q2fy27.htm)、[Microchip 予想](https://stockanalysis.com/stocks/mchp/forecast/)、[Microchip の見通しの引き上げと分離](https://www.tradingview.com/news/marketbeat:68e068c24094b:0-microchip-technology-lifts-sales-outlook-eyes-ipo-for-data-center-unit/)、[12-04 の相場](https://www.stocktitan.net/articles/stock-market-today-live-december-4-2026)。
 
@@ -1162,8 +1162,8 @@ X の数え方は `draft/x_pqc_chain.py --routes`（基準は 11-01〜11-29。11
 
 - 量子の枠は 12-02 から一時停止（ユーザー：「量子はもうちょい待ち」）。`plan_live.py` の `HOLD` に入れてある。合図があったら `HOLD` から外す。お金（38.63ドル）は枠に残り、再開後は残り日数で割って使う。小口の見張りは `flow_small.py`（毎朝のまとめに出る）。
 - 追加17・18 の確かめ：週末のまとめで `x_pqc_chain.py --names` と `--routes` を回し直し、話題がラベルの株から受け取る側へ移ったか、別の方式（HQC など）の話が株に結びついたかを比べる。`--names` の基準は 11-29 までに直したので、追加17 の11月の数字とは少しずれる（直した数字は追加19）。`pqc_value.py` も回し直す。
-- 5つ目の枠（1割）は未定。決まるまでセキュリティ側（追加13）。候補：IEF、KR、CI など。
-- 12-05 の案：5つ目の枠を「耐量子の部品」にして RMBS、STM、LSCC を回す（追加20）。ユーザーの最後の返事を待つ。返事が来たら `plan_live.py` の `SLOTS` と `ROTATE` に足し、お金はセキュリティの枠から移し、空回しで確かめる。
+- 5つ目の枠は 12-05 に「耐量子の部品」（RMBS、STM、LSCC を順番）に決まり、12-07 から買う（追加20）。
+- 重みの全体像のページ（12-05、ユーザーの求め）：https://claude.ai/artifact/92mFpgS4rocqEeLBCfmUB2 （元は `draft/research/weight_strategy.html`、数字は `draft/weights_view.py`。回したあとに同じファイルを公開し直す）。図で見えたこと：12-07 と同じ朝が 12-18 まで続くと、セキュリティの枠は QLYS だけを約141ドル買い足し、QLYS は全体の 12% から 33% になる。買えるものが無い朝は軸のうち順位の低いほうを買う決まりで、今は2つとも 100 で並び、先に書いてある QLYS になる。決まりを変えるかはユーザーに聞く（全体像のページの「見直したい点」の1番と同じ論点）。
 - 来週（12-07〜12-11、14〜18日目）のタイマーは予約済み：発注が毎日 9:47、引け前のまとめが 15:50（どちらもニューヨーク時間）。12-11 のまとめで次の週（19〜23日目、12-18 が最終日）を聞く。
 - 月曜の注文（日本時間 11-30 23:47）は、セキュリティ6割＋NOC・MCD・PEP・量子の形で出す。直前に空回しで確かめる。Webull の接続の期限は 12-01 ごろ。切れていたらユーザーにアプリでの再承認を頼む。
 - 返事が来たときの手順は「追加12」のとおり（`plan_live.py` の `SLOTS` を替える、空回し、全体像のページを直す）。
