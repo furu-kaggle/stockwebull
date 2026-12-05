@@ -232,7 +232,7 @@ const DATA = /*data*/{"as_of": "2026-12-04", "next_day": "2026-12-07", "day_no":
   const total = D.cash + D.holdings;
   const next = md(D.next_day);
 
-  $("facts").innerHTML = `<span>${md(D.as_of)} の終値</span><span>次は <b>${next}</b>（${D.day_no}日目／${D.days}日）</span><span>残りのお金 <b>${usd(D.cash)}</b></span><span>持ち高 <b>${usd(D.holdings)}</b></span>`;
+  $("facts").innerHTML = `<span>${md(D.as_of)} の終値</span><span>次は <b>${next}</b>（${D.day_no}日目／${D.days}日）</span><span>残りのお金 <b>${usd(D.cash)}</b></span><span>持ち高（時間外を含む直近の値段）<b>${usd(D.holdings)}</b></span>`;
 
   // Figure 1: the shape. Row heights are the shares.
   const H = 600, core = D.cfg.core_share;

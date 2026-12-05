@@ -1,0 +1,175 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>積み立ての資料</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<style>
+/* Layout: one screen. The contents page is the way in; a chosen part opens below a thin bar that always leads back. */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --ink: #17212b; --muted: #596574; --rule: #dde3ea; --faint: #edf1f5; --accent: #257de0;
+  --good: #006c10; --bad: #c62f30;
+  --font-display: "Zen Kaku Gothic New", "Noto Sans JP", system-ui, sans-serif;
+  --font-body: "Noto Sans JP", system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0f151c; --surface: #17202a; --ink: #e7ecf1; --muted: #9aa6b4; --rule: #2a3643; --faint: #1e2833; --accent: #338ced; --good: #0aac23; --bad: #eb6263; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #0f151c; --surface: #17202a; --ink: #e7ecf1; --muted: #9aa6b4; --rule: #2a3643; --faint: #1e2833; --accent: #338ced; --good: #0aac23; --bad: #eb6263; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.7; overflow: hidden; }
+.app { height: 100%; display: flex; flex-direction: column; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.home { flex: 1; min-height: 0; overflow-y: auto; }
+.home-in { max-width: 720px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(28px, 7vw, 38px); line-height: 1.3; margin: 0; }
+.lede { color: var(--muted); margin: 8px 0 0; max-width: 34em; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.facts div { display: flex; flex-direction: column; line-height: 1.3; }
+.facts .v { font-family: var(--font-display); font-weight: 900; font-size: 24px; font-variant-numeric: tabular-nums; }
+.facts .v.up { color: var(--good); } .facts .v.down { color: var(--bad); }
+.facts .l { font-size: 12.5px; color: var(--muted); }
+.toc { display: flex; flex-direction: column; gap: 22px; counter-reset: part; }
+.toc h2 { font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.08em; margin: 0 0 6px; }
+.toc ol { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.toc li { counter-increment: part; border-bottom: 1px solid var(--rule); }
+.toc a { display: grid; grid-template-columns: 30px 1fr auto; gap: 2px 10px; align-items: baseline; padding: 14px 4px; text-decoration: none; }
+.toc a::before { content: counter(part); font-family: var(--font-display); font-weight: 900; font-size: 20px; line-height: 1.2; grid-row: span 2; }
+.toc a::after { content: "›"; grid-column: 3; grid-row: 1 / span 2; align-self: center; font-size: 22px; color: var(--muted); }
+.toc b { font-family: var(--font-display); font-size: 17px; line-height: 1.35; }
+.toc span { grid-column: 2; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.toc small { display: inline-block; font-size: 11.5px; color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 0 8px; margin-left: 6px; font-weight: 500; white-space: nowrap; font-family: var(--font-body); vertical-align: 2px; }
+.toc a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.foot { font-size: 12.5px; color: var(--muted); margin: 0; }
+
+.reader { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.bar { display: flex; align-items: center; gap: 8px; padding-block: 8px; padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); background: var(--surface); border-bottom: 1px solid var(--rule); }
+.bar a { text-decoration: none; font-size: 13px; font-weight: 700; border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; line-height: 1.2; white-space: nowrap; background: var(--bg); }
+.bar a[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+.bar .now { flex: 1; min-width: 0; font-family: var(--font-display); font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar .now small { font-family: var(--font-body); font-weight: 400; color: var(--muted); font-size: 12px; margin-right: 6px; font-variant-numeric: tabular-nums; }
+.frames { flex: 1; min-height: 0; position: relative; background: var(--bg); }
+.frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+
+<div class="app">
+  <div class="home" id="home">
+    <div class="home-in">
+      <header>
+        <h1>積み立ての資料</h1>
+        <p class="lede">セキュリティ株を軸にした積み立て（11/17〜12/18）の資料を、ここ1か所にまとめました。項目を選ぶと、この画面の中で開きます。</p>
+      </header>
+      <div class="facts" id="facts" hidden></div>
+      <nav class="toc" aria-label="目次">
+        <section>
+          <h2>いまの状態</h2>
+          <ol>
+            <li><a href="#assets"><b>資産の推移<small id="when-assets">平日の朝に更新</small></b><span>1時間ごとの資産の合計、指数に同じだけ入れた場合との比較、銘柄ごとの内訳、時間外の動き。</span></a></li>
+            <li><a href="#weights"><b>重みの全体像<small><!--weights-->12/7 の朝の見込み<!--/weights--></small></b><span>お金が、どの枠の、どの銘柄に、1日いくら行くか。ふつうの日と次の朝の比較、最終日までの見込み。</span></a></li>
+          </ol>
+        </section>
+        <section>
+          <h2>決まり</h2>
+          <ol>
+            <li><a href="#overview"><b>戦略の全体像<small>12/5 時点</small></b><span>いま動いている決まりを1枚に。毎日の流れ、セキュリティ側と枠の決まり、まだ決まっていない点。</span></a></li>
+          </ol>
+        </section>
+        <section>
+          <h2>研究</h2>
+          <ol>
+            <li><a href="#candidates"><b>耐量子暗号の候補銘柄<small id="when-candidates">週末に更新</small></b><span>14銘柄の割高さ、値段にどこまで入っているか、バランスシートの強さ。</span></a></li>
+            <li><a href="#diversification"><b>セキュリティ株の分散先<small>11/29 時点</small></b><span>セキュリティを5割に下げ、5つの枠に分けることにした研究の報告。</span></a></li>
+            <li><a href="#slots"><b>4つの枠の5年見立て<small>11/28 時点</small></b><span>防衛・外食・飲料などの枠の銘柄を、5年先まで見たときの見立て。</span></a></li>
+          </ol>
+        </section>
+      </nav>
+      <p class="foot">元のファイルは <code>draft/research/</code>、組み立ては <code>draft/hub_build.py</code>。</p>
+    </div>
+  </div>
+
+  <div class="reader" id="reader" hidden>
+    <div class="bar">
+      <a href="#toc">目次</a>
+      <span class="now" id="now"></span>
+      <a id="prev" href="#toc" aria-label="前の資料">‹ 前</a>
+      <a id="next" href="#toc" aria-label="次の資料">次 ›</a>
+    </div>
+    <div class="frames" id="frames"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const PAGES = [
+    { id: "assets", file: "assets.html", title: "資産の推移", was: "BNdYkjLu2CiP6TvLbd9Meb" },
+    { id: "weights", file: "weights.html", title: "重みの全体像", was: "92mFpgS4rocqEeLBCfmUB2" },
+    { id: "overview", file: "overview.html", title: "戦略の全体像", was: "FitsCSEghFFKpsBqfPpzCS" },
+    { id: "candidates", file: "candidates.html", title: "耐量子暗号の候補銘柄", was: "Lr47AatoKiasi7kQNnUUen" },
+    { id: "diversification", file: "diversification.html", title: "セキュリティ株の分散先", was: "7VGhtWAzye7ZKJP1aJfNth" },
+    { id: "slots", file: "slots.html", title: "4つの枠の5年見立て", was: "XHfxQyGVdrD3Rw46Co4TEd" },
+  ];
+  const $ = (id) => document.getElementById(id);
+  const frames = {};
+  const theme = () => document.documentElement.dataset.theme || "";
+  const poke = (f) => { try { f.contentWindow.dispatchEvent(new Event("resize")); } catch (e) {} };
+  const paint = (f) => {
+    try {
+      const root = f.contentDocument.documentElement;
+      theme() ? (root.dataset.theme = theme()) : root.removeAttribute("data-theme");
+    } catch (e) {}
+    poke(f);
+  };
+  const wire = (f) => {
+    paint(f);
+    try {                                         // a link to one of the old separate pages opens the part here instead
+      f.contentDocument.addEventListener("click", (e) => {
+        const a = e.target.closest && e.target.closest("a[href]");
+        const to = a && PAGES.find((p) => a.href.includes(p.was));
+        if (to) { e.preventDefault(); location.hash = to.id; }
+      });
+    } catch (e) {}
+  };
+  function show() {
+    const i = PAGES.findIndex((p) => p.id === location.hash.slice(1));
+    const page = PAGES[i];
+    $("home").hidden = !!page;
+    $("reader").hidden = !page;
+    for (const id in frames) frames[id].hidden = !page || id !== page.id;
+    if (!page) return;
+    if (!frames[page.id]) {
+      const f = document.createElement("iframe");
+      f.title = page.title;
+      f.addEventListener("load", () => wire(f));
+      f.src = page.file + (theme() ? "#" + theme() : "");
+      $("frames").append(f);
+      frames[page.id] = f;
+    } else {
+      poke(frames[page.id]);
+    }
+    $("now").innerHTML = `<small>${i + 1}／${PAGES.length}</small>${page.title}`;
+    const link = (el, p) => { el.href = "#" + (p ? p.id : "toc"); el.setAttribute("aria-disabled", p ? "false" : "true"); };
+    link($("prev"), PAGES[i - 1]);
+    link($("next"), PAGES[i + 1]);
+  }
+  window.addEventListener("hashchange", show);
+  new MutationObserver(() => { for (const id in frames) paint(frames[id]); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  show();
+
+  // The latest figures on the contents page, from the same files the parts read.
+  const md = (iso) => Number(iso.slice(5, 7)) + "/" + Number(iso.slice(8, 10));
+  fetch("data/assets.json").then((r) => r.json()).then((rows) => {
+    const last = rows[rows.length - 1];
+    if (!last) return;
+    const up = last.gain >= 0, sign = up ? "+" : "−";
+    $("facts").innerHTML = `<div><span class="v">$${last.total.toFixed(2)}</span><span class="l">資産の合計（${md(last.us_day)} の終値）</span></div>`
+      + `<div><span class="v ${up ? "up" : "down"}">${sign}$${Math.abs(last.gain).toFixed(2)}</span><span class="l">買った株の損益（${sign}${Math.abs(last.gain / last.cost * 100).toFixed(1)}%）</span></div>`
+      + `<div><span class="v">$${last.cash.toFixed(2)}</span><span class="l">残りのお金</span></div>`;
+    $("facts").hidden = false;
+    $("when-assets").textContent = md(last.us_day) + " の終値まで";
+  }).catch(() => {});
+  fetch("data/candidates.json").then((r) => r.json()).then((rows) => {
+    if (rows[0] && rows[0].day) $("when-candidates").textContent = md(rows[0].day) + " の終値";
+  }).catch(() => {});
+})();
+</script>
