@@ -171,7 +171,7 @@ def main():
         as_of=str(last_bar.date()), next_day=str(day.date()), day_no=done + 1, days=days, days_left=days_left, rate=rate,
         cash=round(cash, 2), holdings=round(sum(held.values()), 2), plain_daily=round(plain_daily, 2), cap_yen=pl.DAILY_CAP_YEN,
         cfg=dict(core_share=CFG["core_share"], core_share_rich=CFG["core_share_rich"], max_others=CFG["max_others"], cheap=CFG["cheap"], rich=CFG["rich"],
-                 very_rich=CFG["very_rich"], jump=CFG["jump"], heat=CFG["heat"], min_order=CFG["min_order"], min_sale=pl.MIN_SALE, max_orders=CFG["max_orders"], cap_other=round(pl.CAP_OTHER, 4),
+                 very_rich=CFG["very_rich"], jump=CFG["jump"], heat=CFG["heat"], min_order=CFG["min_order"], min_sale=pl.MIN_SALE, step_yen=pl.STEP_YEN, max_orders=CFG["max_orders"], cap_other=round(pl.CAP_OTHER, 4),
                  day_cap=round(2 * plain_daily * pl.SECURITY_SHARE, 2), prefer=pl.PREFER, core=pl.CORE),
         design=[dict(pot="security", label=LABEL["security"], share=pl.SECURITY_SHARE, names=pl.CORE, others=len(others), hold=False)]
                + [dict(pot=s, label=LABEL[s], share=round((1 - pl.SECURITY_SHARE) / len(slots), 4), names=names_of[s], hold=s in pl.HOLD) for s in slots],
