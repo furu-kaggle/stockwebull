@@ -160,6 +160,8 @@ def decide(day, cash, shares, days_left, plain_daily, panels, core, others, cfg=
         even = [s for s in core if level[s] - min(level.values()) <= cfg.get("fallback_tie", -1)]
         fallback = min(even, key=lambda s: np.nan_to_num(value.get(s, 0.0))) if even else min(core, key=level.get)
         weights, total_w, pace = {fallback: 1.0}, 1.0, 0.5
+        if info is not None:
+            info["fallback"] = fallback                        # tells a caller that nothing could really be bought
     else:
         cheap_core = np.mean([f for f in core_f.values()]) >= 1.25
         level = np.nanmean([rank.get(s, np.nan) for s in core])  # how rich the core is: sets the part of the day sent outside
