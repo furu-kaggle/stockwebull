@@ -47,9 +47,16 @@ SLOTS = {"NOC": "defense", "MCD": "restaurants", "PEP": "drinks", "quantum": "qu
 # of past plans (pqc_weights.py), so the turns are equal.
 ROTATE = {"quantum": ["IONQ", "QNT", "RGTI", "INFQ"], "pqc": ["RMBS", "STM", "LSCC"]}
 # Slots the owner has put on hold: nothing is bought and the cash stays in the pot until the entry is removed.
-HOLD = {"quantum": "2026-12-02: the owner wants to wait a little longer (the four names rose 20-30% in five days, and small orders flooded the smallest quantum stocks)"}
+# quantum was on hold from 2026-12-02 (the four names had risen 20-30% in five days) to 2026-12-05, when the owner
+# said to resume it. Its names still wait after a 15% jump in five days, like every slot name.
+HOLD = {}
 CAP_OTHER = 1 / 3                     # the largest share of the whole day that one security name outside the core may take
 DAILY_CAP_YEN = 9000                  # twice the plain daily amount; raised from 3,300 when the period was cut to one month (2026-11-19)
+# The owner, 2026-12-05: keep the day at about 4,300 yen (100,000 yen over 23 days). When security cannot take its
+# half, the other half covers the difference, and the day shrinks only when the other half cannot cover it either.
+# So on a day that comes out below this, the slots that buy that day buy more, each from its own pot (see cover()).
+# A day the rules make larger than this is left as it is.
+DAILY_FLOOR_YEN = 4300
 
 
 def fresh_bars(data, symbols, count=600):
@@ -98,6 +105,28 @@ def settle_pots(pots, slots, cash):
     pots = {k: max(v, 0.0) for k, v in pots.items()}
     pots["security"] = max(pots["security"] + cash - sum(pots.values()), 0.0)     # fills land a few cents off the estimate; security absorbs the difference
     return pots
+
+
+def cover(orders, pot_of, pots, floor):
+    """Extra dollars for today's slot orders so that the day's buys reach `floor`.
+
+    orders: today's {name: dollars}; pot_of: {slot name bought today: its pot}. The difference is split evenly over
+    those names. A name stops at what its own pot holds and at CAP_OTHER of the floor (the same cap as a security
+    name outside the core); what it cannot take is passed to the others, and what nobody can take is not spent.
+    """
+    short = floor - sum(v for v in orders.values() if v > 0)
+    room = {n: max(min(pots[pot_of[n]], CAP_OTHER * floor) - orders[n], 0.0) for n in pot_of}
+    extra = dict.fromkeys(pot_of, 0.0)
+    takers = [n for n in pot_of if room[n] > 0]
+    while short > 0.005 and takers:
+        part = short / len(takers)
+        for n in list(takers):
+            add = min(part, room[n] - extra[n])
+            extra[n] += add
+            short -= add
+            if room[n] - extra[n] <= 1e-9:
+                takers.remove(n)
+    return {n: v for n, v in extra.items() if v >= 0.01}
 
 
 def main():
@@ -165,6 +194,11 @@ def main():
         if names and amount >= CFG["min_order"]:
             orders[names[0]] = amount
             pot_of[names[0]] = s
+    floor = DAILY_FLOOR_YEN / rate
+    before = sum(v for v in orders.values() if v > 0)
+    raised = cover(orders, pot_of, pots, floor)                # the other half covers what security could not take
+    for name, dollars in raised.items():
+        orders[name] += dollars
     if today.date().isoformat() in state.get("max_days", []):     # days the owner asked to buy up to the daily cap
         buys = sum(v for v in orders.values() if v > 0)
         target = min(2 * plain_daily, cash)
@@ -184,6 +218,11 @@ def main():
     pd.set_option("display.width", 200, "display.float_format", "{:.1f}".format)
     print(view.loc[CORE + [s for s in orders if s not in CORE and s not in pot_of]].to_string())
     print("pots: " + ", ".join(f"{k} ${v:.2f}" for k, v in pots.items()) + ";  slot names waiting today: " + (", ".join(s for s in slot_names if slot_wait[s]) or "none") + (";  on hold: " + ", ".join(HOLD) if HOLD else ""))
+    if raised or before < floor - 0.005:
+        after = sum(v for v in orders.values() if v > 0)
+        print(f"floor of {DAILY_FLOOR_YEN:,} yen a day (${floor:.2f}, the owner's rule of 2026-12-05): the rules alone gave ${before:.2f}; "
+              + (", ".join(f"{n} +${v:.2f}" for n, v in raised.items()) + " from their own pots" if raised else "no slot could take more")
+              + (f"; ${floor - after:.2f} could not be covered, so the day is smaller" if after < floor - 0.005 else ""))
     total, sent, failed = 0.0, [], []
     for sym, amount in sorted(orders.items(), key=lambda kv: kv[1]):      # sells first
         side = "BUY" if amount > 0 else "SELL"

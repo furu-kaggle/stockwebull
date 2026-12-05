@@ -106,6 +106,12 @@ def main():
         free = [n for n in names_of[s][turn:] + names_of[s][:turn] if not wait[n]]
         if free and pots[s] / days_left >= CFG["min_order"]:
             real.append(dict(pot=s, name=free[0], dollars=round(pots[s] / days_left, 2)))
+    floor = pl.DAILY_FLOOR_YEN / rate                           # the owner's floor for the day: the slots that buy cover the difference
+    alone = sum(o["dollars"] for o in real)
+    raised = pl.cover({o["name"]: o["dollars"] for o in real}, {o["name"]: o["pot"] for o in real if o["pot"] != "security"}, pots, floor)
+    base = {o["name"]: o["dollars"] for o in real}               # before the floor, for the look ahead below
+    for o in real:
+        o["dollars"] = round(o["dollars"] + raised.get(o["name"], 0.0), 2)
     four = states(pots["security"], days_left, plain_daily * pl.SECURITY_SHARE)
     ordinary = [dict(pot="security", name=p["name"], dollars=p["dollars"]) for p in four[1]["parts"]]
     ordinary += [dict(pot=s, name=names_of[s][done % len(names_of[s])], dollars=round(pots[s] / days_left, 2)) for s in slots]
@@ -130,26 +136,26 @@ def main():
                               waiting=[n for n in names_of[s] if waits.loc[d, n]]))
         calendar.append(dict(pot=s, label=LABEL[s], names=names_of[s], hold=s in pl.HOLD, per_day=round(pots[s] / days_left, 2), days=picks))
 
-    # The last day of the plan if every morning looked like the next one.
+    # The last day of the plan if every morning looked like the next one: security buys the same names in the same
+    # proportions at that morning's pace, the slots follow their turns, and the floor is kept as on a real day.
     bought, left = {}, dict(pots)
+    security = {o["name"]: base[o["name"]] for o in real if o["pot"] == "security"}
+    pace = sum(security.values()) / (pots["security"] / days_left)
+    turns = {c["pot"]: c["days"] for c in calendar}
     for k, d in enumerate(ahead_days):
         remaining = days_left - k
-        for o in real:
-            if o["pot"] == "security":                             # the same names in the same proportions, at the pace of that morning
-                pace = sum(x["dollars"] for x in real if x["pot"] == "security") / (pots["security"] / days_left)
-                budget = min(left["security"] / remaining * pace, 2 * plain_daily * pl.SECURITY_SHARE, left["security"])
-                amount = budget * o["dollars"] / sum(x["dollars"] for x in real if x["pot"] == "security")
-                name = o["name"]
-            else:
-                amount = left[o["pot"]] / remaining
-                pick = next((c["days"][k]["name"] for c in calendar if c["pot"] == o["pot"]), o["name"])
-                name = pick or o["name"]
-            bought[name] = bought.get(name, 0.0) + amount
-        spent_security = sum(min(left["security"] / remaining * pace, 2 * plain_daily * pl.SECURITY_SHARE, left["security"]) * x["dollars"] / sum(y["dollars"] for y in real if y["pot"] == "security")
-                             for x in real if x["pot"] == "security")
-        left["security"] -= spent_security
-        for s in {o["pot"] for o in real if o["pot"] != "security"}:
-            left[s] -= left[s] / remaining
+        budget = min(left["security"] / remaining * pace, 2 * plain_daily * pl.SECURITY_SHARE, left["security"])
+        today = {n: budget * v / sum(security.values()) for n, v in security.items()} if security else {}
+        paying = {}
+        for s in slots:
+            name = turns[s][k]["name"] if s in turns else (None if s in pl.HOLD or waits.loc[d, s] else s)
+            if name and left[s] / remaining >= CFG["min_order"]:
+                today[name], paying[name] = left[s] / remaining, s
+        for n, v in pl.cover(today, paying, left, floor).items():
+            today[n] += v
+        for n, v in today.items():
+            bought[n] = bought.get(n, 0.0) + v
+            left[paying.get(n, "security")] -= v
 
     pot_of = {n: s for s in slots for n in names_of[s]}
     group = lambda n: pot_of.get(n, "security")
@@ -165,7 +171,8 @@ def main():
         pots=[dict(pot=k, label=LABEL[k], cash=round(v, 2), per_day=round(v / days_left, 2)) for k, v in pots.items()],
         states=four, now_state="none" if all(blocked[s] for s in pl.CORE) and not any(o["name"] not in pl.CORE for o in real if o["pot"] == "security") else "other",
         blocked=int(blocked.sum()), watched=len(symbols), rich=rich,
-        next=dict(real=real, ordinary=ordinary, real_total=round(sum(o["dollars"] for o in real), 2), ordinary_total=round(sum(o["dollars"] for o in ordinary), 2)),
+        next=dict(real=real, ordinary=ordinary, real_total=round(alone + sum(raised.values()), 2), ordinary_total=round(sum(o["dollars"] for o in ordinary), 2),
+                  floor=round(floor, 2), floor_yen=pl.DAILY_FLOOR_YEN, alone_total=round(alone, 2), raised={n: round(v, 2) for n, v in raised.items()}),
         calendar=calendar,
         now=[dict(name=n, pot=group(n), core=n in pl.CORE, value=round(held.get(n, 0.0), 2)) for n in names if held.get(n, 0) > 0],
         ahead=dict(last_day=ahead_days[-1].strftime("%m/%d"),
