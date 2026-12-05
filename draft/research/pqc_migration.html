@@ -104,6 +104,16 @@ summary { cursor: pointer; font-size: 13px; color: var(--accent) }
 .st.todo::before { border: 2px solid var(--weak) }
 .st.na::before { width: 11px; height: 2px; border-radius: 0; background: var(--muted) }
 .keys { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; margin: 8px 0 10px }
+.gaps { display: flex; flex-direction: column; margin-top: 12px }
+.gap { display: grid; grid-template-columns: minmax(0, 17em) minmax(0, 1fr) 6.5em; gap: 4px 16px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line) }
+.gap .what { min-width: 0; line-height: 1.45 }
+.gap .what b { display: block; font-size: 14px }
+.gap .what small { color: var(--muted); font-size: 12.5px }
+.meter { height: 16px; background: var(--surface); border: 1px solid var(--muted); border-radius: 4px; overflow: hidden }
+.meter span { display: block; height: 100%; width: calc(var(--v) * 1%); background: var(--accent) }
+.gap .num { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; text-align: right }
+.gap .num small { display: block; font-weight: 400; color: var(--muted); font-size: 12px }
+@media (max-width: 640px) { .gap { grid-template-columns: minmax(0, 1fr) 6.5em } .gap .what { grid-column: 1 / -1 } }
 dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; font-size: 14px }
 dt { font-weight: 700 }
 dd { margin: 0 }
@@ -125,6 +135,7 @@ dd { margin: 0 }
       <li><b>政府の期限は2030〜2035年のままです。</b>NSA は 12/2 に「直ちに加速を」と勧告しましたが、日付は変えていません。</li>
       <li><b>進んでいるのは暗号化（鍵交換）で、署名・証明書はこれからです。</b>証明書の切り替えの節目が、2027年1〜6月に集まっています。</li>
       <li><b>ビットコインには期限がありません。</b>署名だけで守る仕組みで、いまは案を作る段階です。</li>
+      <li><b>残り（白地）は大きいです。</b>公開サイトの耐量子の証明書はまだゼロで、証明書の半分超を移した企業は7%です。</li>
     </ul>
   </section>
 
@@ -192,6 +203,27 @@ dd { margin: 0 }
   </section>
 
   <section>
+    <h2>白地はどれくらいか</h2>
+    <p class="sub">色のついた部分が移行済み、空いている部分が残り（白地）です。行ごとに数えている対象が違うので、足し合わせはできません。</p>
+    <div class="gaps">
+      <div class="gap"><div class="what"><b>公開サイトの証明書</b><small>耐量子の証明書を出せる、公に信頼された認証局がまだない</small></div><div class="meter" style="--v:0" role="img" aria-label="移行済み 0%"><span></span></div><div class="num">白地 100%<small>Mozilla、12月</small></div></div>
+      <div class="gap"><div class="what"><b>ビットコインの署名</b><small>耐量子の署名方式が未選定。公開鍵が見えている分は 604万BTC（発行済みの30.2%）</small></div><div class="meter" style="--v:0" role="img" aria-label="移行済み 0%"><span></span></div><div class="num">白地 100%<small>Glassnode、5月</small></div></div>
+      <div class="gap"><div class="what"><b>企業：証明書の半分超を移した</b><small>前の年は5%</small></div><div class="meter" style="--v:7" role="img" aria-label="移行済み 7%"><span></span></div><div class="num">白地 93%<small>DigiCert、5月</small></div></div>
+      <div class="gap"><div class="what"><b>上位100万サイトの暗号化（Cloudflare を除く）</b><small>自前で運用しているサイトの対応</small></div><div class="meter" style="--v:22" role="img" aria-label="移行済み 22%"><span></span></div><div class="num">白地 78%<small>F5 Labs、9月</small></div></div>
+      <div class="gap"><div class="what"><b>企業：暗号の洗い出しを済ませた</b><small>どこでどの暗号を使っているかの一覧。移行の最初の一歩</small></div><div class="meter" style="--v:44" role="img" aria-label="移行済み 44%"><span></span></div><div class="num">白地 56%<small>DigiCert、5月</small></div></div>
+      <div class="gap"><div class="what"><b>上位100万サイトの暗号化（全体）</b><small>政府は35%、通信は35%</small></div><div class="meter" style="--v:54" role="img" aria-label="移行済み 54%"><span></span></div><div class="num">白地 46%<small>F5 Labs、9月</small></div></div>
+      <div class="gap"><div class="what"><b>人からの接続の暗号化（Cloudflare）</b><small>Cloudflare を通る接続のうち耐量子のもの</small></div><div class="meter" style="--v:73" role="img" aria-label="移行済み 73%"><span></span></div><div class="num">白地 27%<small>Cloudflare、12月</small></div></div>
+    </div>
+    <p class="note">企業の数字は、米国・英国・オーストラリアの担当者1,001人への調査です。同じ調査で、87%が「計画・試験・導入のどれかをしている」と答えています。移行にかかる期間は「3〜5年」が最多（39%）でした。</p>
+    <h3 style="margin-top: 22px">金額で見ると</h3>
+    <ul style="margin-top: 8px">
+      <li><b>いまの市場は年6億ドルです</b>（2026年、MarketsandMarkets）。2031年に38億ドルという予測です。調査会社によって2026年の値は6億〜15億ドルと幅があります。</li>
+      <li><b>残りの仕事の総額は、だれも公表していません。</b>米国の連邦政府（軍と情報機関を除く）だけで、2025〜2035年に71億ドルという政府の見積もりがあります。2026年の世界の市場の約12倍です。</li>
+      <li><b>白地が大きくても、だれの売上になるかは別です。</b>Cloudflare は耐量子の暗号化を無料で提供し、Let's Encrypt の証明書も無料です。市場調査では、最大の区分は耐量子のハードウェアです。</li>
+    </ul>
+  </section>
+
+  <section>
     <h2>言葉の説明</h2>
     <dl>
       <dt>暗号化（鍵交換）</dt><dd>通信の中身を隠すための鍵を決める手順です。いま盗んでおいて後で解読する、という攻撃があるので、先に移行が進みました。</dd>
@@ -242,6 +274,11 @@ dd { margin: 0 }
       <li><a href="https://postquantum.com/security-pqc/japan-nco-pqc-2035-target/">Japan Sets 2035 PQC Target</a>（PostQuantum、2025/12/23）</li>
       <li><a href="https://ethereum.org/roadmap/security/quantum-resistance/">Post-quantum cryptography on Ethereum</a>（ethereum.org、2026/10/23 更新）</li>
       <li><a href="https://www.techtimes.com/articles/332241/20261204/bitcoin-quantum-resistant-upgrade-jeremy-rubin-proposes-four-opcodes-not-one-signature-scheme.htm">Bitcoin Quantum-Resistant Upgrade: Jeremy Rubin Proposes Four Opcodes</a>（TechTimes、2026/12/4）</li>
+      <li><a href="https://www.f5.com/labs/articles/2026-state-of-pqc-on-the-web">2026 State of PQC on the Web</a>（F5 Labs、2026/9/22）</li>
+      <li><a href="https://postquantum.com/security-pqc/digicert-quantum-readiness-outlook-2026/">DigiCert: 87% Pursue PQC, 7% Have Quantum-Safe Certs</a>（PostQuantum、2026/8/2）</li>
+      <li><a href="https://www.marketsandmarkets.com/PressReleases/post-quantum-cryptography.asp">Post-Quantum Cryptography Market worth $3.80 billion by 2031</a>（MarketsandMarkets、2026/10/27）</li>
+      <li><a href="https://thequantuminsider.com/2026/05/15/why-timing-affects-the-cost-of-post-quantum-migration/">The Financial Impact of Delaying PQC Migration</a>（The Quantum Insider、2026/5/15）</li>
+      <li><a href="https://research.glassnode.com/measuring-bitcoins-quantum-exposed-supply/">Measuring Bitcoin's Quantum-Exposed Supply</a>（Glassnode、2026/5/20）</li>
       <li><a href="https://www.pymnts.com/cybersecurity/2026/quantum-risk-puts-banks-payment-partners-under-scrutiny/">Quantum Risk Puts Banks' Payment Partners Under Scrutiny</a>（PYMNTS、2026/12/3）</li>
     </ul>
   </section>
