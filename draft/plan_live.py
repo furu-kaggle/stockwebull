@@ -61,7 +61,10 @@ DAILY_FLOOR_YEN = 4300
 # least stretched one, and core names within this many P/S-rank points of each other count as level: the one held
 # least is bought. Before, a tie went to the first name in CORE every day (QLYS), which piled the plan into it.
 FALLBACK_TIE = 5.0
-LIVE = dict(CFG, prefer=PREFER, cap_other=CAP_OTHER / SECURITY_SHARE, fallback_tie=FALLBACK_TIE)     # the settings every look-ahead script shares
+# The owner, 2026-12-05: a sale goes out only when the holding is $10 or more above its target. Every sale costs an
+# SEC fee of about one cent (1% of a $1 sale, 0.1% of a $10 sale); buys still start at $1.
+MIN_SALE = 10.0
+LIVE = dict(CFG, prefer=PREFER, cap_other=CAP_OTHER / SECURITY_SHARE, fallback_tie=FALLBACK_TIE, min_sale=MIN_SALE)     # the settings every look-ahead script shares
 
 
 def fresh_bars(data, symbols, count=600):

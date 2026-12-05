@@ -20,6 +20,8 @@ Plan: spend a fixed budget over `days` trading days, buying every day (60 at fir
                  name that takes the part of any other outside name that fails the band / jump check
                  cfg["fallback_tie"]: on a day when nothing can be bought, core names within this many rank points
                  of the lowest count as level and the one held least is bought (otherwise the first in the list)
+                 cfg["min_sale"]: the smallest sale in dollars (otherwise the minimum order); a sale costs a fee of
+                 about one cent whatever its size
                  cfg["unblocked"]: names that skip that check (a Treasury-bill fund is always above its band)
                  cfg["set_aside"]: with no parking name, the part of an outside name that fails the check is not
                  spent that day; the caller keeps it out of the plan's later days (see `info`)
@@ -98,7 +100,7 @@ def decide(day, cash, shares, days_left, plain_daily, panels, core, others, cfg=
         if rank.get(sym, np.nan) >= cfg["very_rich"] and z50.get(sym, 0) >= cfg["heat"] and not panels["earnings"].loc[day, sym]:
             target = value.sum() * (cfg["core_share"] / len(core) if sym in core else (1 - cfg["core_share"]))
             excess = value[sym] - target
-            if excess >= cfg["min_order"]:
+            if excess >= cfg.get("min_sale", cfg["min_order"]):   # a smaller excess is left alone
                 orders[sym] = -excess
 
     def factor(sym):

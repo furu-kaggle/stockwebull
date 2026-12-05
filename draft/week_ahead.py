@@ -61,7 +61,7 @@ def walk(path, bars, symbols, slot_names, state, cash, shares, look, sale_first=
         value = (shares.reindex(symbols).fillna(0.0) * panels["prev_close"].loc[day])
         spike = {s: round(float(value[s] - value.sum() * CFG["core_share"] / len(pl.CORE)), 2) for s in pl.CORE
                  if rank[s] >= CFG["very_rich"] and panels["z50"].loc[day, s] >= CFG["heat"] and not panels["earnings"].loc[day, s]
-                 and value[s] - value.sum() * CFG["core_share"] / len(pl.CORE) >= CFG["min_order"]}
+                 and value[s] - value.sum() * CFG["core_share"] / len(pl.CORE) >= pl.MIN_SALE}
         if sale_first:                                           # the sale goes out; the fallback buys the other core name instead
             for name in [n for n in pl.CORE if n in spike and orders.get(n, 0) > 0]:
                 amount, orders[name] = orders[name], -spike[name]
