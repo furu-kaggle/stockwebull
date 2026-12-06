@@ -1,8 +1,8 @@
 """Put the plan's pages into one artifact: a contents page that opens each part inside itself.
 
   cache/hub/index.html           the contents page and the frame the parts open in (research/hub_index.html)
-  cache/hub/<part>.html          the seven parts, each a whole document:
-                                 weights, overview, migration, diversification, slots   the pages in research/ as they are
+  cache/hub/<part>.html          the eight parts, each a whole document:
+                                 weights, overview, migration, diversification, slots, slotnames   the pages in research/ as they are
                                  assets, candidates                          the two pages written for the dashboard
                                  type (research/asset_hourly.html, pqc_candidates.html), here with a small stand-in
                                  for what that type gave them: its style tokens, d3, and `dash` (data, calc, draw)
@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RESEARCH, CACHE = os.path.join(HERE, "research"), os.path.join(HERE, "cache")
 OUT = os.path.join(CACHE, "hub")
 PLAIN = {"weights": "weight_strategy.html", "overview": "strategy_overview.html", "migration": "pqc_migration.html",
-         "diversification": "diversification_report.html", "slots": "slots_outlook.html"}
+         "diversification": "diversification_report.html", "slots": "slots_outlook.html", "slotnames": "slot_candidates.html"}
 DASH = {"assets": ("asset_hourly.html", {"assets": "asset_hourly.json", "positions": "asset_by_symbol.json", "bench": "asset_vs_index.json",
                                            "extended": "asset_extended.json", "after": "asset_after_hours.json"}),
         "candidates": ("pqc_candidates.html", {"candidates": "pqc_candidates.json"})}
